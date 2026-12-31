@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Le Coloriage des Merveilles</title>
+<style>
+:root{--teal:#0FA3B1;--sun:#FFB703;--pink:#FB6F92;--bg:#EFFAFF;--ink:#17324D}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;font-family:"Trebuchet MS",Verdana,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;user-select:none;-webkit-user-select:none}
+header{background:var(--teal);color:#fff;padding:12px;text-align:center;font-size:21px;font-weight:700}
+header small{display:block;color:#FFE08A;font-size:12px;font-weight:400;margin-top:2px}
+main{max-width:560px;margin:0 auto;padding:12px}
+.btn{border:0;border-radius:18px;padding:14px 22px;font:700 20px "Trebuchet MS",Verdana,sans-serif;background:var(--sun);color:var(--ink);box-shadow:0 5px 0 #d99500;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #d99500}
+.btn.pk{background:var(--pink);color:#fff;box-shadow:0 5px 0 #c94a6e}
+.btn.sm{padding:8px 14px;font-size:16px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fr{background:#fff;border:3px solid #D6EEF5;border-radius:24px;padding:10px;text-align:center;cursor:pointer;font-family:inherit;color:var(--ink)}
+.fr .e{font-size:64px;line-height:1.1}.fr .s{font-size:22px;height:28px}
+.fr.ok{background:#E6FAD9;border-color:#5CC44B}
+.bar{background:#fff;border-radius:20px;padding:12px;text-align:center;margin-bottom:12px;font-size:22px}
+.stage{position:relative;width:min(92vw,62vh,460px);aspect-ratio:1/1;margin:0 auto;background:#fff;border-radius:26px;border:4px solid #D6EEF5;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#lines{pointer-events:none}
+#paint{touch-action:none}
+.pal{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.col{width:56px;height:56px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #B9D4DE,0 4px 6px rgba(0,0,0,.2);cursor:pointer}
+.col.sel{box-shadow:0 0 0 5px var(--ink),0 4px 6px rgba(0,0,0,.2);transform:scale(1.12)}
+.col.shake{animation:sh .4s}.col.hint{animation:pu .7s infinite}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+@keyframes pu{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
+.msg{text-align:center;font-size:22px;font-weight:700;min-height:34px}
+.pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(0);font-size:110px;pointer-events:none;z-index:9;animation:pp 1.1s ease-out forwards}
+@keyframes pp{0%{transform:translate(-50%,-50%) scale(0)}40%{transform:translate(-50%,-50%) scale(1.3)}100%{transform:translate(-50%,-80%) scale(1);opacity:0}}
+.dip{text-align:center;background:linear-gradient(#0FA3B1,#0B7A86);color:#fff;border-radius:24px;padding:22px;margin-bottom:14px}.dip h2{color:#FFE08A;margin:6px 0}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+</style></head><body>
+<header>🎨 Le Coloriage des Merveilles<small>Le Berceau des Merveilles · Maternelle</small></header>
+<main id="app"></main>
+<script>
+const COLS={rouge:"#E63946",jaune:"#FFD60A",vert:"#38B000",orange:"#FF8C1A",violet:"#8E44AD",bleu:"#1E88E5"};
+const COL_EN={rouge:"red",jaune:"yellow",vert:"green",orange:"orange",violet:"purple",bleu:"blue"};
+const FRUITS=[
+{id:"banane",nom:"la banane",e:"🍌",col:"jaune",
+ body:"M 214 42 C 266 72 284 152 224 222 C 172 280 88 286 36 232 C 84 214 142 214 176 168 C 200 134 196 96 186 56 Z",
+ det(c){c.fillStyle="#6B4A2B";c.fill(new Path2D("M 196 28 L 223 26 L 231 54 L 203 57 Z"));c.stroke(new Path2D("M 196 28 L 223 26 L 231 54 L 203 57 Z"))}},
+{id:"pomme",nom:"la pomme",e:"🍎",col:"rouge",
+ body:"M 150 88 C 120 56 48 72 48 147 C 48 217 100 268 150 252 C 200 268 252 217 252 147 C 252 72 180 56 150 88 Z",
+ det(c){c.strokeStyle="#6B4A2B";c.lineWidth=7;c.beginPath();c.moveTo(150,88);c.quadraticCurveTo(150,62,164,42);c.stroke();c.fillStyle="#38B000";c.strokeStyle="#17324D";c.lineWidth=4;const p=new Path2D("M 164 58 C 184 30 222 34 228 46 C 212 72 182 72 164 58 Z");c.fill(p);c.stroke(p)}},
+{id:"orange",nom:"l'orange",e:"🍊",col:"orange",
+ body:"M 50 157 A 100 100 0 1 0 250 157 A 100 100 0 1 0 50 157 Z",
+ det(c){c.fillStyle="#38B000";c.strokeStyle="#17324D";c.lineWidth=4;const p=new Path2D("M 150 58 C 160 30 195 25 208 35 C 198 60 170 68 150 58 Z");c.fill(p);c.stroke(p)}},
+{id:"poire",nom:"la poire",e:"🍐",col:"vert",
+ body:"M 150 48 C 176 48 181 84 191 112 C 206 142 251 162 246 207 C 241 256 201 277 150 277 C 99 277 59 256 54 207 C 49 162 94 142 109 112 C 119 84 124 48 150 48 Z",
+ det(c){c.strokeStyle="#6B4A2B";c.lineWidth=7;c.beginPath();c.moveTo(150,50);c.quadraticCurveTo(152,30,166,18);c.stroke();c.fillStyle="#FF8C1A";c.strokeStyle="#17324D";c.lineWidth=4;const p=new Path2D("M 156 38 C 176 14 212 18 218 30 C 202 54 172 54 156 38 Z");c.fill(p);c.stroke(p)}},
+{id:"raisin",nom:"le raisin",e:"🍇",col:"violet",
+ circles:[[88,100],[150,100],[212,100],[119,157],[181,157],[150,214]],R:30,
+ det(c){c.strokeStyle="#6B4A2B";c.lineWidth=7;c.beginPath();c.moveTo(150,62);c.quadraticCurveTo(152,38,168,26);c.stroke();c.fillStyle="#38B000";c.strokeStyle="#17324D";c.lineWidth=4;const p=new Path2D("M 160 46 C 182 22 218 26 224 38 C 208 62 178 62 160 46 Z");c.fill(p);c.stroke(p)}},
+{id:"fraise",nom:"la fraise",e:"🍓",col:"rouge",
+ body:"M 150 262 C 66 226 36 154 52 108 C 62 82 108 76 150 92 C 192 76 238 82 248 108 C 264 154 234 226 150 262 Z",
+ det(c){c.fillStyle="#38B000";c.strokeStyle="#17324D";c.lineWidth=4;const p=new Path2D("M 150 92 L 122 62 L 142 74 L 150 44 L 158 74 L 178 62 Z");c.fill(p);c.stroke(p);c.fillStyle="#FFD60A";c.lineWidth=2;[[110,130],[150,150],[190,130],[125,180],[175,180],[150,215],[100,160],[200,160]].forEach(s=>{c.beginPath();c.ellipse(s[0],s[1],5,8,0,0,7);c.fill();c.stroke()})}}];
+function shapePath(f){if(f.body)return new Path2D(f.body);const p=new Path2D();f.circles.forEach(([x,y])=>{p.moveTo(x+f.R,y);p.arc(x,y,f.R,0,Math.PI*2)});return p}
+
+const AUD={};let CUR=null,seqT=null;
+function play(name,vol,onend){try{const a=new Audio("audio/"+name+".mp3");a.volume=vol||1;if(onend)a.onended=onend;const p=a.play();if(p&&p.catch)p.catch(()=>{});return a}catch(e){}}
+function stopAll(){try{if(CUR){CUR.pause();CUR=null}}catch(e){}}
+function sayFR_EN(fr,en){stopAll();CUR=play(fr,1,()=>{CUR=play(en)})}
+function pop(s){const d=document.createElement("div");d.className="pop";d.textContent=s;document.body.appendChild(d);setTimeout(()=>d.remove(),1200)}
+
+let S={done:{}};try{const r=localStorage.getItem("colo");if(r)S=JSON.parse(r)}catch(e){}
+function save(){try{localStorage.setItem("colo",JSON.stringify(S))}catch(e){}}
+const count=()=>Object.keys(S.done).length;
+const app=document.getElementById("app");
+
+function home(){stopAll();const n=count();
+ let h='';
+ if(n>=FRUITS.length)h+='<div class="dip"><div style="font-size:60px">🏅</div><h2>Petit artiste !</h2><p>Tu as colorié tous les fruits. Bravo !</p></div>';
+ h+='<div class="bar">'+"⭐".repeat(n)+"☆".repeat(FRUITS.length-n)+'<br><small style="font-size:15px">Touche un fruit pour le colorier</small></div><div class="grid">'+
+ FRUITS.map((f,i)=>'<button class="fr'+(S.done[f.id]?' ok':'')+'" onclick="game('+i+')"><div class="e">'+f.e+'</div><div class="s">'+(S.done[f.id]?'⭐':'🎨')+'</div></button>').join("")+'</div>';
+ app.innerHTML=h}
+
+function game(i){const f=FRUITS[i];let chosen=null,wrong=0,locked=false,drawing=false,last=null,finished=!!S.done[f.id];
+ const done=()=>finished;
+ app.innerHTML='<div class="top"><button class="btn sm" onclick="home()">🏠</button><button class="btn sm pk" id="rep">🔊 Écouter</button></div><div class="bar" id="bar">Colorie '+f.nom+' 🎨</div><div class="stage"><canvas id="paint" width="600" height="600"></canvas><canvas id="lines" width="600" height="600"></canvas></div><div class="pal" id="pal"></div><div class="msg" id="m"></div><div class="row" id="nx"></div>';
+ const P=document.getElementById("paint"),L=document.getElementById("lines"),pc=P.getContext("2d"),lc=L.getContext("2d");
+ const path=shapePath(f);
+ // contour + détails
+ lc.scale(2,2);lc.lineJoin="round";lc.strokeStyle="#17324D";lc.lineWidth=5;lc.stroke(path);f.det(lc);
+ // masque pour mesurer le remplissage
+ const M=document.createElement("canvas");M.width=M.height=100;const mc=M.getContext("2d");mc.scale(1/3,1/3);mc.fillStyle="#000";mc.fill(path);
+ const mdata=mc.getImageData(0,0,100,100).data;let total=0;for(let k=3;k<mdata.length;k+=4)if(mdata[k]>128)total++;
+ function coverage(){const t=document.createElement("canvas");t.width=t.height=100;const tc=t.getContext("2d");tc.drawImage(P,0,0,100,100);const d=tc.getImageData(0,0,100,100).data;let c=0;for(let k=3;k<d.length;k+=4)if(mdata[k]>128&&d[k]>100)c++;return c/total}
+ const pal=document.getElementById("pal");
+ Object.keys(COLS).forEach(n=>{const b=document.createElement("button");b.className="col";b.style.background=COLS[n];b.dataset.n=n;b.setAttribute("aria-label",n);
+  b.onclick=()=>{if(locked)return;stopAll();CUR=play("c_"+n+"_fr",1,()=>{CUR=play("c_"+n+"_en")});
+   if(n===f.col){chosen=n;document.querySelectorAll(".col").forEach(x=>x.classList.remove("sel","hint"));b.classList.add("sel");document.getElementById("m").textContent="Bonne couleur ! Colorie avec ton doigt 👆"}
+   else{wrong++;b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");document.getElementById("m").textContent="Essaie encore ! 💪";setTimeout(()=>play(Math.random()<.5?"retry_fr":"retry_en"),900);
+    if(wrong>=2){const t=pal.querySelector('[data-n="'+f.col+'"]');t&&t.classList.add("hint")}}};
+  pal.appendChild(b)});
+ document.getElementById("rep").onclick=()=>sayFR_EN("p_"+f.id+"_fr","p_"+f.id+"_en");
+ setTimeout(()=>sayFR_EN("p_"+f.id+"_fr","p_"+f.id+"_en"),250);
+ function pos(e){const r=P.getBoundingClientRect();return[(e.clientX-r.left)/r.width*300,(e.clientY-r.top)/r.height*300]}
+ function stroke(a,b){pc.save();pc.scale(2,2);pc.clip(path);pc.strokeStyle=COLS[chosen];pc.fillStyle=COLS[chosen];pc.lineWidth=36;pc.lineCap="round";pc.lineJoin="round";pc.beginPath();pc.moveTo(a[0],a[1]);pc.lineTo(b[0],b[1]);pc.stroke();pc.restore()}
+ P.addEventListener("pointerdown",e=>{if(finished)return;if(!chosen){const m=document.getElementById("m");m.textContent="Choisis d'abord la bonne couleur 👇";return}
+  e.preventDefault();P.setPointerCapture(e.pointerId);drawing=true;last=pos(e);stroke(last,last)});
+ P.addEventListener("pointermove",e=>{if(!drawing||finished)return;e.preventDefault();const p=pos(e);stroke(last,p);last=p});
+ const up=()=>{if(!drawing)return;drawing=false;if(!finished&&coverage()>=.88)finish()};
+ P.addEventListener("pointerup",up);P.addEventListener("pointercancel",up);
+ function finish(){finished=true;locked=true;if(!S.done[f.id]){S.done[f.id]=1;save()}
+  // remplit les petits trous
+  pc.save();pc.scale(2,2);pc.clip(path);pc.fillStyle=COLS[f.col];pc.fillRect(0,0,300,300);pc.restore();
+  pop("🎉");const all=count()>=FRUITS.length;
+  stopAll();if(all){play("fanfare");play("applause_long");setTimeout(()=>play("felic_fr"),1700);setTimeout(()=>play("congrats_en"),4500)}
+  else{play("ding",.8);play("applause",.7);setTimeout(()=>play(Math.random()<.5?"done_fr":"done_en"),1000)}
+  document.getElementById("m").textContent=all?"Tu as tout colorié ! 🏅":"Bravo ! ⭐";
+  const nextI=FRUITS.findIndex((x,k)=>!S.done[x.id]);
+  document.getElementById("nx").innerHTML=(nextI>=0?'<button class="btn" onclick="game('+nextI+')">Fruit suivant ➡</button>':'')+'<button class="btn pk" onclick="home()">🏠 Accueil</button>'}
+ if(finished){document.getElementById("m").textContent="Déjà colorié ⭐ Tu peux rejouer !";}
+}
+home();
+</script></body></html>
