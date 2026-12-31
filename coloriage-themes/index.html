@@ -23,6 +23,8 @@ main{max-width:560px;margin:0 auto;padding:12px}
 .th .e{font-size:72px}.th .t{font-size:19px;font-weight:700;margin:4px 0}
 .bar{background:#fff;border-radius:20px;padding:12px;text-align:center;margin-bottom:12px;font-size:22px}
 .stage{position:relative;width:min(92vw,56vh,460px);aspect-ratio:1/1;margin:0 auto;background:#fff;border-radius:26px;border:4px solid #D6EEF5;overflow:hidden}
+.stage.out{border-color:#E63946;animation:sh .35s}
+.msg.bad{color:#E63946}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
 #lines{pointer-events:none}
 #paint{touch-action:none}
@@ -164,9 +166,20 @@ function game(ti,i){const t=THEMES[ti],f=t.items[i];let chosen=null,wrong=0,lock
  function pos(e){const r=P.getBoundingClientRect();return[(e.clientX-r.left)/r.width*300,(e.clientY-r.top)/r.height*300]}
  function stroke(a,b){pc.save();pc.scale(2,2);pc.strokeStyle=COLS[chosen];pc.lineWidth=36;pc.lineCap="round";pc.lineJoin="round";
   parts.forEach(p=>{pc.save();pc.clip(p);pc.beginPath();pc.moveTo(a[0],a[1]);pc.lineTo(b[0],b[1]);pc.stroke();pc.restore()});pc.restore()}
- P.addEventListener("pointerdown",e=>{if(finished)return;if(!chosen){document.getElementById("m").textContent="Choisis d'abord la bonne couleur 👇";return}
-  e.preventDefault();try{P.setPointerCapture(e.pointerId)}catch(x){}drawing=true;last=pos(e);stroke(last,last)});
- P.addEventListener("pointermove",e=>{if(!drawing||finished)return;e.preventDefault();const p=pos(e);stroke(last,p);last=p});
+ const HC=document.createElement("canvas");HC.width=HC.height=300;const hc=HC.getContext("2d");
+ const inside=(x,y)=>parts.some(p=>hc.isPointInPath(p,x,y));
+ // dehors seulement si le point ET ses voisins proches (6 unités) sont hors du dessin : tolère l'imprécision du doigt
+ const isOut=p=>!(inside(p[0],p[1])||inside(p[0]+6,p[1])||inside(p[0]-6,p[1])||inside(p[0],p[1]+6)||inside(p[0],p[1]-6));
+ let outSince=0,nOut=0,lastVoice=0;const stageEl=document.querySelector(".stage"),msgEl=document.getElementById("m");
+ function warn(){const now=Date.now();if(now-outSince<900)return;outSince=now;nOut++;
+  play("oops",.9);try{navigator.vibrate&&navigator.vibrate(70)}catch(x){}
+  stageEl.classList.remove("out");void stageEl.offsetWidth;stageEl.classList.add("out");setTimeout(()=>stageEl.classList.remove("out"),500);
+  msgEl.classList.add("bad");msgEl.textContent="Oups ! Reste dans le dessin 🚫";
+  if(now-lastVoice>3500&&nOut%2===1){lastVoice=now;setTimeout(()=>play(Math.random()<.5?"oops_fr":"oops_en"),450)}}
+ function backIn(){if(msgEl.classList.contains("bad")){msgEl.classList.remove("bad");msgEl.textContent="Très bien ! Continue 👍"}}
+ P.addEventListener("pointerdown",e=>{if(finished)return;if(!chosen){msgEl.textContent="Choisis d'abord la bonne couleur 👇";return}
+  e.preventDefault();try{P.setPointerCapture(e.pointerId)}catch(x){}drawing=true;last=pos(e);if(isOut(last))warn();stroke(last,last)});
+ P.addEventListener("pointermove",e=>{if(!drawing||finished)return;e.preventDefault();const p=pos(e);if(isOut(p))warn();else backIn();stroke(last,p);last=p});
  const up=()=>{if(!drawing)return;drawing=false;if(!finished&&coverage()>=.88)finish()};
  P.addEventListener("pointerup",up);P.addEventListener("pointercancel",up);
  function finish(){finished=true;locked=true;const was=!!S.done[f.id];S.done[f.id]=1;save();
