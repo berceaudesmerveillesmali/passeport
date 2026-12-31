@@ -135,15 +135,37 @@ function stopAll(){try{if(CUR){CUR.pause();CUR=null}}catch(e){}}
 function sayFR_EN(fr,en){stopAll();CUR=play(fr,1,()=>{CUR=play(en)})}
 function pop(s){const d=document.createElement("div");d.className="pop";d.textContent=s;document.body.appendChild(d);setTimeout(()=>d.remove(),1200)}
 
+// ====== SUIVI DES ENFANTS (désactivé tant que SUIVI_URL est vide) ======
+const SUIVI_URL="",SUIVI_TOKEN="";
+const CLASSES=["Crèche","Maternelle 1 A","Maternelle 1 B","Maternelle 2 A","Maternelle 2 B","Grande section"];
+let PROFILE=null;try{PROFILE=JSON.parse(localStorage.getItem("colo2_profile")||"null")}catch(e){}
+const SKEY=()=>(SUIVI_URL&&PROFILE)?"colo2_"+PROFILE.nom.toLowerCase()+"|"+PROFILE.classe:"colo2";
 let S={done:{}};
-try{const r=localStorage.getItem("colo2");if(r)S=JSON.parse(r);else{const o=localStorage.getItem("colo");if(o){const d=JSON.parse(o).done||{};Object.keys(d).forEach(k=>S.done[k]=1)}}}catch(e){}
-function save(){try{localStorage.setItem("colo2",JSON.stringify(S))}catch(e){}}
+function loadS(){S={done:{}};try{const r=localStorage.getItem(SKEY());if(r)S=JSON.parse(r);else if(SKEY()==="colo2"){const o=localStorage.getItem("colo");if(o){const d=JSON.parse(o).done||{};Object.keys(d).forEach(k=>S.done[k]=1)}}}catch(e){}}
+loadS();
+const QKEY="colo2_queue";let flushing=false;
+function track(ev){if(!SUIVI_URL||!PROFILE)return;ev.token=SUIVI_TOKEN;ev.prenom=PROFILE.nom;ev.classe=PROFILE.classe;let q=[];try{q=JSON.parse(localStorage.getItem(QKEY)||"[]")}catch(e){}q.push(ev);try{localStorage.setItem(QKEY,JSON.stringify(q.slice(-300)))}catch(e){}flush()}
+async function flush(){if(flushing||!SUIVI_URL)return;flushing=true;try{let q=JSON.parse(localStorage.getItem(QKEY)||"[]");while(q.length){await fetch(SUIVI_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(q[0])});q.shift();localStorage.setItem(QKEY,JSON.stringify(q))}}catch(e){}flushing=false}
+window.addEventListener("online",flush);setTimeout(flush,1500);
+function profil(){stopAll();cancelAdv();
+ app.innerHTML='<div class="bar" style="font-size:20px">👋 Bonjour ! / Hello!<br><small style="font-size:14px">Écris ton prénom · Write your first name</small></div>'+
+ '<div class="bar" style="text-align:left"><input id="pn" maxlength="20" autocomplete="off" placeholder="Prénom / First name" style="width:100%;font:700 22px Trebuchet MS,Verdana,sans-serif;padding:12px;border:3px solid #D6EEF5;border-radius:16px;margin-bottom:12px;color:#17324D">'+
+ '<select id="cl" style="width:100%;font:700 20px Trebuchet MS,Verdana,sans-serif;padding:12px;border:3px solid #D6EEF5;border-radius:16px;color:#17324D;background:#fff"><option value="">Classe / Class</option>'+CLASSES.map(c=>'<option>'+c+'</option>').join("")+'</select>'+
+ '<div id="pe" class="msg bad" style="font-size:16px;min-height:22px;margin-top:8px"></div><div class="row"><button class="btn" id="pok">C\'est parti ! 🚀</button></div>'+
+ '<p style="font-size:12px;opacity:.7;text-align:center;margin:12px 0 0">L\'école voit le prénom et les résultats du jeu pour suivre les progrès de ton enfant. · The school sees the first name and game results to follow your child\'s progress.</p></div>';
+ if(PROFILE){document.getElementById("pn").value=PROFILE.nom;document.getElementById("cl").value=PROFILE.classe}
+ document.getElementById("pok").onclick=()=>{let n=document.getElementById("pn").value.replace(/\s+/g," ").trim(),c=document.getElementById("cl").value;
+  if(n.length<2){document.getElementById("pe").textContent="Écris ton prénom ✏️";return}
+  if(!c){document.getElementById("pe").textContent="Choisis ta classe 👆";return}
+  n=n.charAt(0).toUpperCase()+n.slice(1);PROFILE={nom:n,classe:c};try{localStorage.setItem("colo2_profile",JSON.stringify(PROFILE))}catch(e){}loadS();home()}}
+function save(){try{localStorage.setItem(SKEY(),JSON.stringify(S))}catch(e){}}
 const nTheme=t=>t.items.filter(x=>S.done[x.id]).length;
 const nAll=()=>THEMES.reduce((a,t)=>a+nTheme(t),0);
 const TOTAL=THEMES.reduce((a,t)=>a+t.items.length,0);
 const app=document.getElementById("app");
 
-function home(){cancelAdv();stopAll();const n=nAll();let h='';
+function home(){if(SUIVI_URL&&!PROFILE)return profil();cancelAdv();stopAll();const n=nAll();let h='';
+ if(SUIVI_URL&&PROFILE)h+='<div style="text-align:center;margin-bottom:8px;font-size:15px">👤 <b>'+PROFILE.nom.replace(/</g,"&lt;")+'</b> · '+PROFILE.classe+' · <a href="#" onclick="profil();return false" style="color:#0B7A86;font-weight:700">changer / change</a></div>';
  if(n>=TOTAL)h+='<div class="dip"><div style="font-size:60px">🏅</div><h2>Grand artiste !</h2><p>Tu as tout colorié. Bravo !</p></div>';
  h+='<div class="bar">'+n+' ⭐ / '+TOTAL+'<br><small style="font-size:15px">Choisis un thème</small></div><div class="grid">'+
  THEMES.map((t,i)=>'<button class="fr th'+(nTheme(t)>=t.items.length?' ok':'')+'" onclick="theme('+i+')"><div class="e">'+t.e+'</div><div class="t">'+t.titre+'</div><div class="s">'+nTheme(t)+'/'+t.items.length+(nTheme(t)>=t.items.length?' 🏅':' ⭐')+'</div></button>').join("")+'</div>';
@@ -155,7 +177,7 @@ function theme(ti,q){const t=THEMES[ti];cancelAdv();stopAll();if(!q)sayFR_EN("t_
  t.items.map((f,i)=>'<button class="fr'+(S.done[f.id]?' ok':'')+'" onclick="game('+ti+','+i+')"><div class="e">'+f.e+'</div><div class="s">'+(S.done[f.id]?'⭐':'🎨')+'</div></button>').join("")+'</div>';
  app.innerHTML=h}
 
-function game(ti,i){cancelAdv();const t=THEMES[ti],f=t.items[i];let chosen=null,wrong=0,locked=false,drawing=false,last=null,finished=false;
+function game(ti,i){cancelAdv();const t=THEMES[ti],f=t.items[i];let chosen=null,wrong=0,locked=false,drawing=false,last=null,finished=false;const t0=Date.now();
  app.innerHTML='<div class="top"><button class="btn sm" onclick="theme('+ti+')">⬅</button><button class="btn sm pk" id="rep">🔊 Écouter</button></div><div class="bar" id="bar">Colorie '+f.fr+' 🎨<br><small style="font-size:14px;opacity:.7">'+t.e+' '+(i+1)+' / '+t.items.length+'</small></div><div class="stage"><canvas id="paint" width="600" height="600"></canvas><canvas id="lines" width="600" height="600"></canvas></div><div class="pal" id="pal"></div><div class="msg" id="m"></div><div class="row" id="nx"></div>';
  const P=document.getElementById("paint"),L=document.getElementById("lines"),pc=P.getContext("2d"),lc=L.getContext("2d");
  const parts=f.parts();
@@ -194,7 +216,7 @@ function game(ti,i){cancelAdv();const t=THEMES[ti],f=t.items[i];let chosen=null,
  P.addEventListener("pointermove",e=>{if(!drawing||finished)return;e.preventDefault();const p=pos(e);if(isOut(p))warn();else backIn();stroke(last,p);last=p});
  const up=()=>{if(!drawing)return;drawing=false;if(!finished&&coverage()>=.88)finish()};
  P.addEventListener("pointerup",up);P.addEventListener("pointercancel",up);
- function finish(){finished=true;locked=true;const was=!!S.done[f.id];S.done[f.id]=1;save();
+ function finish(){finished=true;locked=true;const was=!!S.done[f.id];S.done[f.id]=1;save();if(!was)track({jeu:"Coloriage maternelle",theme:t.titre,dessin:f.fr,erreurs:wrong,sorties:nOut,duree_s:Math.round((Date.now()-t0)/1000),etoiles_total:nAll()});
   pc.save();pc.scale(2,2);pc.fillStyle=COLS[f.col];parts.forEach(p=>{pc.save();pc.clip(p);pc.fillRect(0,0,300,300);pc.restore()});pc.restore();
   pop("🎉");const themeDone=nTheme(t)>=t.items.length,all=nAll()>=TOTAL;
   stopAll();
