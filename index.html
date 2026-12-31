@@ -1,12 +1,20 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Le Passeport des Merveilles</title>
+<title>Le Passeport des Merveilles · Le Berceau des Merveilles</title><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <meta name="claude:search" content="Jeu éducatif bilingue français-anglais pour enfants du primaire. L'enfant découvre des mots avec leur prononciation, associe, répond à des quiz et gagne des étoiles. Style coloré avec gros boutons, comme une application de jeux de vocabulaire. Aussi appelé passeport d'étoiles ou jeu de vocabulaire.">
 <style>
 :root{--ind:#342685;--gold:#F2B134;--cream:#FFF8E6;--sky:#DCE6FB;--coral:#EF6F5E;--mint:#2FA58A;--ink:#1E1A3C}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:"Trebuchet MS",Verdana,sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
 header{background:var(--ind);color:#fff;padding:14px 16px;text-align:center}
+.brand{padding:10px 12px 12px}
+.logo{background:#fff;border-radius:18px;display:inline-block;padding:6px 16px;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.logo img{height:74px;width:auto;display:block}
+.sch{margin:8px 0 2px;font-size:14px;font-weight:700;letter-spacing:.2px}
+.sch span{display:block;font-weight:400;font-size:12px;opacity:.95}
+footer{max-width:640px;margin:10px auto 26px;padding:0 16px;text-align:center;font-size:12px;opacity:.75}
+footer b{display:block;font-size:13px}
+
 header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:var(--gold);font-size:13px}
 main{max-width:640px;margin:0 auto;padding:16px}
 .card{background:#fff;border:2px solid #E3DDF3;border-radius:20px;padding:16px;margin-bottom:14px}
@@ -40,8 +48,9 @@ input.nom{width:100%;font-size:20px;padding:12px;border:2px solid var(--sky);bor
 @keyframes pop{0%{transform:translate(-50%,-50%) scale(0)}40%{transform:translate(-50%,-50%) scale(1.3)}100%{transform:translate(-50%,-80%) scale(1);opacity:0}}
 .foot{text-align:center;color:#6B6A85;font-size:12px;margin:18px 0}
 </style></head><body>
-<header><h1>⭐ Le Passeport des Merveilles ⭐</h1><p>Le Berceau des Merveilles · École bilingue franco-américaine</p></header>
+<header class="brand"><div class="logo"><img src="logo.png" alt="Le Berceau des Merveilles"></div><div class="sch">École franco-américaine<span>Franco-American School</span></div><h1>⭐ Le Passeport des Merveilles ⭐</h1><p>Passeport de l'étoile d'or · Golden Star Passport</p></header>
 <main id="app"></main>
+<footer><b>Le Berceau des Merveilles</b>École franco-américaine · Franco-American School</footer>
 <script>
 const WEEKS=[
 {id:1,t:"Les couleurs",en:"Colors",e:"🌈",col:"#EF6F5E",words:[["rouge","red","🔴"],["bleu","blue","🔵"],["jaune","yellow","🟡"],["vert","green","🟢"],["noir","black","⚫"]],
@@ -92,7 +101,7 @@ function home(){
  let h='<div class="card">';
  if(!S.nom){h+='<div class="q">Bonjour ! Comment t\'appelles-tu ?</div><input class="nom" id="nom" placeholder="Écris ton prénom" maxlength="20"><div class="row"><button class="btn" onclick="setNom()">C\'est parti !</button></div></div>';app.innerHTML=h;return}
  h+='<div class="q">Bonjour '+esc(S.nom)+' ! 👋</div><div class="stars">'+starsStr(t,20)+'</div><div class="bar" style="margin-top:8px"><i style="width:'+(t/20*100)+'%"></i></div><p style="margin:8px 0 0">'+t+' étoile'+(t>1?'s':'')+' sur 20</p></div>';
- if(t>=20)h+='<div class="dip"><div style="font-size:60px">🏅</div><h2>Diplôme de l\'Étoile d\'Or</h2><p>Bravo '+esc(S.nom)+' ! Montre cet écran à ta maîtresse ou à ton maître.</p></div><br>';
+ if(t>=20)h+='<div class="dip"><div class="logo"><img src="logo.png" alt=""></div><div style="font-size:50px">🏅</div><h2>Diplôme de l\'Étoile d\'Or</h2><p style="margin:0">Golden Star Diploma</p><p style="margin:4px 0"><b>Le Berceau des Merveilles</b><br>École franco-américaine · Franco-American School</p><p>Bravo '+esc(S.nom)+' ! Montre cet écran à ta maîtresse ou à ton maître.</p></div><br>';
  h+='<div class="weeks">'+WEEKS.map(w=>'<button class="week" style="background:'+w.col+'" onclick="week('+w.id+')"><div class="e">'+w.e+'</div><b>Semaine '+w.id+'</b>'+w.t+'<small>'+starsStr(wk(w.id),5)+'</small></button>').join("")+'</div>';
  h+='<div class="row"><button class="btn small alt" onclick="resetAll()">Changer de joueur</button></div><div class="foot">Ton progrès est gardé sur cet appareil.</div>';
  app.innerHTML=h}
