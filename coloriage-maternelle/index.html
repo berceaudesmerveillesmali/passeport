@@ -129,7 +129,7 @@ const COLS={rouge:"#E63946",jaune:"#FFD60A",vert:"#38B000",orange:"#FF8C1A",viol
 
 const COL_EN={rouge:"red",jaune:"yellow",vert:"green",orange:"orange",violet:"purple",bleu:"blue",marron:"brown",gris:"gray",rose:"pink"};
 const PAL=["rouge","jaune","vert","orange","violet","bleu","marron","gris","rose"];
-const AUDIO_OK=true;let CUR=null;
+const AUDIO_OK=true;let CUR=null,ADV=null;function cancelAdv(){clearTimeout(ADV);ADV=null}
 function play(name,vol,onend){try{const a=new Audio("audio/"+name+".mp3");a.volume=vol||1;if(onend)a.onended=onend;const p=a.play();if(p&&p.catch)p.catch(()=>{});return a}catch(e){}}
 function stopAll(){try{if(CUR){CUR.pause();CUR=null}}catch(e){}}
 function sayFR_EN(fr,en){stopAll();CUR=play(fr,1,()=>{CUR=play(en)})}
@@ -143,20 +143,20 @@ const nAll=()=>THEMES.reduce((a,t)=>a+nTheme(t),0);
 const TOTAL=THEMES.reduce((a,t)=>a+t.items.length,0);
 const app=document.getElementById("app");
 
-function home(){stopAll();const n=nAll();let h='';
+function home(){cancelAdv();stopAll();const n=nAll();let h='';
  if(n>=TOTAL)h+='<div class="dip"><div style="font-size:60px">🏅</div><h2>Grand artiste !</h2><p>Tu as tout colorié. Bravo !</p></div>';
  h+='<div class="bar">'+n+' ⭐ / '+TOTAL+'<br><small style="font-size:15px">Choisis un thème</small></div><div class="grid">'+
  THEMES.map((t,i)=>'<button class="fr th'+(nTheme(t)>=t.items.length?' ok':'')+'" onclick="theme('+i+')"><div class="e">'+t.e+'</div><div class="t">'+t.titre+'</div><div class="s">'+nTheme(t)+'/'+t.items.length+(nTheme(t)>=t.items.length?' 🏅':' ⭐')+'</div></button>').join("")+'</div>';
  app.innerHTML=h}
 
-function theme(ti){const t=THEMES[ti];stopAll();sayFR_EN("t_"+t.id+"_fr","t_"+t.id+"_en");const n=nTheme(t);let h='<div class="top"><button class="btn sm" onclick="home()">🏠</button><button class="btn sm pk" onclick="sayFR_EN(\'t_'+t.id+'_fr\',\'t_'+t.id+'_en\')">🔊</button></div>';
+function theme(ti,q){const t=THEMES[ti];cancelAdv();stopAll();if(!q)sayFR_EN("t_"+t.id+"_fr","t_"+t.id+"_en");const n=nTheme(t);let h='<div class="top"><button class="btn sm" onclick="home()">🏠</button><button class="btn sm pk" onclick="sayFR_EN(\'t_'+t.id+'_fr\',\'t_'+t.id+'_en\')">🔊</button></div>';
  if(n>=t.items.length)h+='<div class="dip"><div style="font-size:50px">🏅</div><h2>Petit artiste !</h2><p>'+t.titre+' : tout colorié !</p></div>';
  h+='<div class="bar">'+t.e+' '+t.titre+'<br><small style="font-size:15px">'+n+'/'+t.items.length+' ⭐ · Touche un dessin</small></div><div class="grid g3">'+
  t.items.map((f,i)=>'<button class="fr'+(S.done[f.id]?' ok':'')+'" onclick="game('+ti+','+i+')"><div class="e">'+f.e+'</div><div class="s">'+(S.done[f.id]?'⭐':'🎨')+'</div></button>').join("")+'</div>';
  app.innerHTML=h}
 
-function game(ti,i){const t=THEMES[ti],f=t.items[i];let chosen=null,wrong=0,locked=false,drawing=false,last=null,finished=false;
- app.innerHTML='<div class="top"><button class="btn sm" onclick="theme('+ti+')">⬅</button><button class="btn sm pk" id="rep">🔊 Écouter</button></div><div class="bar" id="bar">Colorie '+f.fr+' 🎨</div><div class="stage"><canvas id="paint" width="600" height="600"></canvas><canvas id="lines" width="600" height="600"></canvas></div><div class="pal" id="pal"></div><div class="msg" id="m"></div><div class="row" id="nx"></div>';
+function game(ti,i){cancelAdv();const t=THEMES[ti],f=t.items[i];let chosen=null,wrong=0,locked=false,drawing=false,last=null,finished=false;
+ app.innerHTML='<div class="top"><button class="btn sm" onclick="theme('+ti+')">⬅</button><button class="btn sm pk" id="rep">🔊 Écouter</button></div><div class="bar" id="bar">Colorie '+f.fr+' 🎨<br><small style="font-size:14px;opacity:.7">'+t.e+' '+(i+1)+' / '+t.items.length+'</small></div><div class="stage"><canvas id="paint" width="600" height="600"></canvas><canvas id="lines" width="600" height="600"></canvas></div><div class="pal" id="pal"></div><div class="msg" id="m"></div><div class="row" id="nx"></div>';
  const P=document.getElementById("paint"),L=document.getElementById("lines"),pc=P.getContext("2d"),lc=L.getContext("2d");
  const parts=f.parts();
  // contour extérieur de la silhouette + détails
@@ -201,8 +201,12 @@ function game(ti,i){const t=THEMES[ti],f=t.items[i];let chosen=null,wrong=0,lock
   if(!was&&(themeDone||all)){play("fanfare");play("applause_long");setTimeout(()=>play("felic_fr"),1700);setTimeout(()=>play("congrats_en"),4500)}
   else{play("ding",.8);play("applause",.7);setTimeout(()=>play(Math.random()<.5?"done_fr":"done_en"),1000)}
   document.getElementById("m").textContent=(!was&&all)?"Tu as tout colorié ! 🏅":(!was&&themeDone)?"Thème terminé ! 🏅":"Bravo ! ⭐";
-  const k=t.items.findIndex(x=>!S.done[x.id]);
-  document.getElementById("nx").innerHTML=(k>=0?'<button class="btn" onclick="game('+ti+','+k+')">Suivant ➡</button>':'')+'<button class="btn pk" onclick="theme('+ti+')">⬅ Thème</button>'}
+  const order=[];for(let d=1;d<t.items.length;d++)order.push((i+d)%t.items.length);
+  const k=order.find(x=>!S.done[t.items[x].id]);
+  const big=!was&&(themeDone||all);
+  if(k!==undefined){msgEl.textContent="Bravo ! ⭐ On continue… ➡";ADV=setTimeout(()=>game(ti,k),3300)}
+  else{ADV=setTimeout(()=>theme(ti,true),big?6500:2800)}
+  document.getElementById("nx").innerHTML=(k!==undefined?'<button class="btn" onclick="game('+ti+','+k+')">Suivant ➡</button>':'')+'<button class="btn pk" onclick="theme('+ti+')">⬅ Thème</button>'}
 }
 home();
 </script></body></html>
