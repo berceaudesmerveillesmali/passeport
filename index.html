@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Passeport des Merveilles</title>
+<meta name="claude:search" content="Jeu éducatif bilingue français-anglais pour enfants du primaire. L'enfant découvre des mots avec leur prononciation, associe, répond à des quiz et gagne des étoiles. Style coloré avec gros boutons, comme une application de jeux de vocabulaire. Aussi appelé passeport d'étoiles ou jeu de vocabulaire.">
+<style>
+:root{--ind:#342685;--gold:#F2B134;--cream:#FFF8E6;--sky:#DCE6FB;--coral:#EF6F5E;--mint:#2FA58A;--ink:#1E1A3C}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Trebuchet MS",Verdana,sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
+header{background:var(--ind);color:#fff;padding:14px 16px;text-align:center}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:var(--gold);font-size:13px}
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:#fff;border:2px solid #E3DDF3;border-radius:20px;padding:16px;margin-bottom:14px}
+.btn{display:inline-block;border:0;border-radius:16px;padding:14px 20px;font:700 18px "Trebuchet MS",Verdana,sans-serif;background:var(--gold);color:var(--ind);cursor:pointer;box-shadow:0 4px 0 #c98e1b}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c98e1b}
+.btn.alt{background:var(--ind);color:#fff;box-shadow:0 4px 0 #1f1654}
+.btn.small{font-size:14px;padding:8px 14px}
+input.nom{width:100%;font-size:20px;padding:12px;border:2px solid var(--sky);border-radius:14px}
+.stars{font-size:22px;letter-spacing:2px;line-height:1.5}
+.weeks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.week{border-radius:20px;padding:14px;color:#fff;cursor:pointer;text-align:center;border:0;font-family:inherit}
+.week .e{font-size:38px}.week b{display:block;font-size:17px;margin-top:4px}.week small{display:block;margin-top:4px;opacity:.95}
+.acts{display:grid;grid-template-columns:1fr;gap:10px}
+.act{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #E3DDF3;border-radius:18px;padding:12px 14px;cursor:pointer;font:700 17px "Trebuchet MS",Verdana,sans-serif;color:var(--ink);text-align:left;width:100%}
+.act .ic{font-size:30px}.act .st{margin-left:auto;font-size:26px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
+.q{font-size:21px;font-weight:700;margin:6px 0 14px;line-height:1.3}
+.opts{display:grid;gap:10px}
+.opt{font:700 20px "Trebuchet MS",Verdana,sans-serif;padding:16px;border-radius:16px;border:3px solid var(--sky);background:#fff;cursor:pointer;color:var(--ink)}
+.opt.ok{background:#CFF2E3;border-color:var(--mint)}.opt.no{background:#FFD9D3;border-color:var(--coral)}
+.big{font-size:60px;text-align:center}.mot{font-size:34px;font-weight:700;text-align:center;color:var(--ind)}.fr{text-align:center;font-size:22px;color:#6B6A85}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.msg{text-align:center;font-size:22px;font-weight:700;margin:10px 0;min-height:30px}
+.bar{height:14px;background:var(--sky);border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mc{padding:14px 8px;border-radius:14px;border:3px solid var(--sky);background:#fff;font:700 18px "Trebuchet MS",Verdana,sans-serif;text-align:center;cursor:pointer;color:var(--ink)}
+.mc.sel{border-color:var(--ind);background:var(--sky)}.mc.done{background:#CFF2E3;border-color:var(--mint);opacity:.75}
+.dip{text-align:center;background:linear-gradient(#342685,#4A3BA8);color:#fff;border-radius:22px;padding:22px}
+.dip h2{color:var(--gold);margin:6px 0}
+.pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(0);font-size:110px;pointer-events:none;z-index:9;animation:pop 1.1s ease-out forwards}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(0)}40%{transform:translate(-50%,-50%) scale(1.3)}100%{transform:translate(-50%,-80%) scale(1);opacity:0}}
+.foot{text-align:center;color:#6B6A85;font-size:12px;margin:18px 0}
+</style></head><body>
+<header><h1>⭐ Le Passeport des Merveilles ⭐</h1><p>Le Berceau des Merveilles · École bilingue franco-américaine</p></header>
+<main id="app"></main>
+<script>
+const WEEKS=[
+{id:1,t:"Les couleurs",en:"Colors",e:"🌈",col:"#EF6F5E",words:[["rouge","red","🔴"],["bleu","blue","🔵"],["jaune","yellow","🟡"],["vert","green","🟢"],["noir","black","⚫"]],
+ phrase:"Hello! My name is … I like blue.",
+ quiz:[["Comment dit-on « rouge » en anglais ?",["red","blue","green"],0],["Que veut dire « blue » en français ?",["vert","bleu","noir"],1],["Jaune + bleu = quelle couleur ?",["rouge","vert","noir"],1],["Complète : Hello, my name ___ Awa.",["is","are","am"],0],["Comment dit-on « black » en français ?",["blanc","gris","noir"],2]],
+ defi:"Dessine un arc-en-ciel sur une feuille (ou dans ton cahier) et dis à voix haute le nom de chaque couleur en anglais."},
+{id:2,t:"Les animaux",en:"Animals",e:"🐶",col:"#2FA58A",words:[["chat","cat","🐱"],["chien","dog","🐶"],["oiseau","bird","🐦"],["poisson","fish","🐟"],["vache","cow","🐄"]],
+ phrase:"I have a dog. It is big.",
+ quiz:[["Que veut dire « dog » en français ?",["chat","chien","vache"],1],["Quel animal miaule ? (en anglais)",["cat","dog","cow"],0],["Combien de pattes a un chat ?",["2","4","6"],1],["Comment dit-on « oiseau » en anglais ?",["fish","cow","bird"],2],["3 poissons + 4 poissons = ?",["6","7","8"],1]],
+ defi:"Choisis ton animal préféré. Dis deux phrases à un adulte : « This is a … It is … »."},
+{id:3,t:"Mon corps",en:"My body",e:"🖐️",col:"#342685",words:[["tête","head","🙂"],["main","hand","✋"],["pied","foot","🦶"],["œil","eye","👁️"],["nez","nose","👃"]],
+ phrase:"Touch your head! Touch your nose!",
+ quiz:[["Que veut dire « hand » en français ?",["main","pied","tête"],0],["Combien d'yeux avons-nous ?",["1","2","3"],1],["Comment dit-on « nez » en anglais ?",["eye","hand","nose"],2],["Comment dit-on « pied » en anglais ?",["foot","head","hand"],0],["Combien de doigts sur deux mains ?",["5","10","20"],1]],
+ defi:"Joue à « Simon says » avec ta famille : un adulte dit « Simon says touch your nose ! » et tu obéis."},
+{id:4,t:"Les nombres",en:"Numbers",e:"🔢",col:"#D99512",words:[["un","one","1️⃣"],["trois","three","3️⃣"],["cinq","five","5️⃣"],["huit","eight","8️⃣"],["dix","ten","🔟"]],
+ phrase:"One, two, three… I can count to ten!",
+ quiz:[["Que veut dire « five » en chiffre ?",["3","5","8"],1],["6 + 4 = ? (réponse en anglais)",["ten","eight","nine"],0],["Comment dit-on « huit » en anglais ?",["five","ten","eight"],2],["10 − 3 = ?",["6","7","8"],1],["Quel nombre vient après « nine » ?",["ten","eight","one"],0]],
+ defi:"Compte en anglais de un à dix devant ta famille, sans te tromper !"}];
+const ACTS=[["mots","📖","Les mots"],["jeu","🧩","Le jeu"],["quiz","❓","Le quiz"],["defi","🏆","Le défi"],["bonus","🎧","Écoute et choisis"]];
+let S={nom:"",stars:{}};
+try{const r=localStorage.getItem("pdm");if(r)S=JSON.parse(r)}catch(e){}
+function save(){try{localStorage.setItem("pdm",JSON.stringify(S))}catch(e){}}
+function has(w,a){return !!S.stars[w+"-"+a]}
+function total(){return Object.keys(S.stars).length}
+function wk(w){return ACTS.filter(a=>has(w,a[0])).length}
+const app=document.getElementById("app");
+const AUD={};WEEKS.forEach(w=>{w.words.forEach((x,i)=>{AUD["en-US:"+x[1]+":"+w.id]="w"+w.id+"_"+i+"_en";AUD["fr-FR:"+x[0]+":"+w.id]="w"+w.id+"_"+i+"_fr"});AUD["en-US:"+w.phrase]="w"+w.id+"_phrase"});
+let CUR=null;
+function say(txt,lang,wid){
+ try{if(CUR){CUR.pause();CUR=null}try{speechSynthesis.cancel()}catch(e){}}catch(e){}
+ const f=AUD[lang+":"+txt+(wid?":"+wid:"")]||AUD[lang+":"+txt];
+ if(f){try{const a=new Audio("audio/"+f+".mp3");CUR=a;const p=a.play();if(p&&p.catch)p.catch(()=>talk(txt,lang));a.onerror=()=>talk(txt,lang);return}catch(e){}}
+ talk(txt,lang)}
+function talk(txt,lang){try{const u=new SpeechSynthesisUtterance(txt);u.lang=lang;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function pop(sym){const d=document.createElement("div");d.className="pop";d.textContent=sym;document.body.appendChild(d);setTimeout(()=>d.remove(),1200)}
+function snd(f,vol){try{const a=new Audio("audio/"+f+".mp3");a.volume=vol||1;const p=a.play();if(p&&p.catch)p.catch(()=>{});return a}catch(e){}}
+function celebrate(kind){
+ if(kind==="star"){snd("ding",.7);setTimeout(()=>snd(Math.random()<.5?"bravo_fr":"welldone_en"),500)}
+ else if(kind==="week"){snd("fanfare",.8);snd("applause",.8);pop("🎉");setTimeout(()=>snd(Math.random()<.5?"felic_fr":"congrats_en"),1700)}
+ else{snd("fanfare");snd("applause_long");pop("🏅");setTimeout(()=>snd("felic_fr"),1700);setTimeout(()=>snd("congrats_en"),4500)}}
+function win(w,a){if(!has(w,a)){S.stars[w+"-"+a]=1;save();pop("⭐");celebrate(total()>=20?"diplome":wk(w)===5?"week":"star");return true}return false}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function starsStr(n,m){const a=[];for(let i=0;i<m;i++){a.push(i<n?"⭐":"☆");if(m>10&&i===9)a.push("<br>")}return a.join("")}
+
+function home(){
+ speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();
+ const t=total();
+ let h='<div class="card">';
+ if(!S.nom){h+='<div class="q">Bonjour ! Comment t\'appelles-tu ?</div><input class="nom" id="nom" placeholder="Écris ton prénom" maxlength="20"><div class="row"><button class="btn" onclick="setNom()">C\'est parti !</button></div></div>';app.innerHTML=h;return}
+ h+='<div class="q">Bonjour '+esc(S.nom)+' ! 👋</div><div class="stars">'+starsStr(t,20)+'</div><div class="bar" style="margin-top:8px"><i style="width:'+(t/20*100)+'%"></i></div><p style="margin:8px 0 0">'+t+' étoile'+(t>1?'s':'')+' sur 20</p></div>';
+ if(t>=20)h+='<div class="dip"><div style="font-size:60px">🏅</div><h2>Diplôme de l\'Étoile d\'Or</h2><p>Bravo '+esc(S.nom)+' ! Montre cet écran à ta maîtresse ou à ton maître.</p></div><br>';
+ h+='<div class="weeks">'+WEEKS.map(w=>'<button class="week" style="background:'+w.col+'" onclick="week('+w.id+')"><div class="e">'+w.e+'</div><b>Semaine '+w.id+'</b>'+w.t+'<small>'+starsStr(wk(w.id),5)+'</small></button>').join("")+'</div>';
+ h+='<div class="row"><button class="btn small alt" onclick="resetAll()">Changer de joueur</button></div><div class="foot">Ton progrès est gardé sur cet appareil.</div>';
+ app.innerHTML=h}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function setNom(){const v=document.getElementById("nom").value.trim();if(!v)return;S.nom=v;save();home()}
+function resetAll(){if(confirm("Effacer les étoiles et changer de joueur ?")){S={nom:"",stars:{}};save();home()}}
+function topbar(w,titre){return '<div class="top"><button class="btn small alt" onclick="'+(w?'week('+w+')':'home()')+'">← Retour</button><b>'+titre+'</b><span class="stars" style="font-size:16px">⭐ '+total()+'</span></div>'}
+function week(id){const w=WEEKS[id-1];
+ app.innerHTML=topbar(0,"Semaine "+id+" · "+w.t)+'<div class="acts">'+ACTS.map(a=>'<button class="act" onclick="start('+id+',\''+a[0]+'\')"><span class="ic">'+a[1]+'</span>'+a[2]+'<span class="st">'+(has(id,a[0])?'⭐':'☆')+'</span></button>').join("")+'</div>'}
+function start(id,a){({mots,jeu,quiz,defi,bonus}[a])(WEEKS[id-1])}
+
+function mots(w,i){i=i||0;const m=w.words[i];seen=window.seen||(window.seen={});(seen[w.id]=seen[w.id]||{})[i]=1;
+ app.innerHTML=topbar(w.id,"Les mots")+'<div class="card"><div class="big">'+m[2]+'</div><div class="mot">'+m[1]+'</div><div class="fr">'+m[0]+'</div><div class="row"><button class="btn" onclick="say(\''+m[1]+'\',\'en-US\','+w.id+')">🔊 English</button><button class="btn alt" onclick="say(\''+m[0]+'\',\'fr-FR\','+w.id+')">🔊 Français</button></div></div><div class="row">'+
+ (i>0?'<button class="btn small alt" onclick="mots(WEEKS['+(w.id-1)+'],'+(i-1)+')">◀</button>':'')+'<span class="msg" style="margin:0">'+(i+1)+' / 5</span>'+
+ (i<4?'<button class="btn small" onclick="mots(WEEKS['+(w.id-1)+'],'+(i+1)+')">Suivant ▶</button>':'<button class="btn small" onclick="finMots('+w.id+')">Terminé ✔</button>')+'</div><div class="card" style="margin-top:14px"><b>À dire :</b> '+w.phrase+' <button class="btn small" onclick="say(\''+w.phrase.replace(/'/g,"\\'")+'\',\'en-US\')">🔊</button></div>';
+ setTimeout(()=>say(m[1],"en-US",w.id),150)}
+function finMots(id){const w=WEEKS[id-1];const ok=Object.keys((window.seen||{})[id]||{}).length>=5;
+ if(!ok){alert("Regarde les 5 mots d'abord !");return}win(id,"mots");week(id)}
+
+function jeu(w){let L=shuffle(w.words.map((x,i)=>i)),R=shuffle(w.words.map((x,i)=>i)),sel=null,done={},fin=0;
+ const render=()=>{app.innerHTML=topbar(w.id,"Le jeu")+'<div class="q">Associe chaque mot français à son mot anglais</div><div class="match"><div class="opts">'+L.map(i=>'<button class="mc '+(done[i]?'done':'')+(sel===i?' sel':'')+'" onclick="__s('+i+')">'+w.words[i][2]+' '+w.words[i][0]+'</button>').join("")+'</div><div class="opts">'+R.map(i=>'<button class="mc '+(done[i]?'done':'')+'" onclick="__m('+i+')">'+w.words[i][1]+'</button>').join("")+'</div></div><div class="msg" id="m"></div>'};
+ window.__s=i=>{if(done[i])return;sel=i;render()};
+ window.__m=i=>{if(sel===null){document.getElementById("m").textContent="Choisis d'abord un mot français 👈";return}
+  say(w.words[i][1],"en-US",w.id);if(i===sel){done[i]=1;sel=null;fin++;render();if(fin===5){win(w.id,"jeu");document.getElementById("m").innerHTML='Bravo ! 🎉 <button class="btn small" onclick="week('+w.id+')">Continuer</button>'}else document.getElementById("m").textContent="Bien joué ! ✅"}
+  else{sel=null;render();document.getElementById("m").textContent="Essaie encore 💪"}};
+ render()}
+
+function quiz(w,n,pts){n=n||0;pts=pts||0;
+ if(n>=5){win(w.id,"quiz");if(pts===5)setTimeout(()=>snd("applause",.8),300);app.innerHTML=topbar(w.id,"Le quiz")+'<div class="card" style="text-align:center"><div class="big">🎉</div><div class="q">'+(pts===5?'Parfait, aucune erreur !':'Tu as trouvé toutes les réponses !')+'</div><p>'+pts+' / 5 du premier coup. Étoile gagnée ⭐</p><div class="row"><button class="btn" onclick="quiz(WEEKS['+(w.id-1)+'])">Rejouer</button><button class="btn alt" onclick="week('+w.id+')">Retour</button></div></div>';return}
+ const q=w.quiz[n],order=shuffle(q[1].map((t,i)=>i));let fault=false,locked=false;
+ app.innerHTML=topbar(w.id,"Question "+(n+1)+" / 5")+'<div class="card"><div class="q">'+q[0]+'</div><div class="opts">'+order.map(i=>'<button class="opt" data-i="'+i+'">'+q[1][i]+'</button>').join("")+'</div><div class="msg" id="m">Trouve la bonne réponse pour continuer 🔓</div></div>';
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(locked||b.disabled)return;const good=+b.dataset.i===q[2];
+  if(good){locked=true;b.classList.add("ok");document.getElementById("m").textContent="Bravo ! ✅";pop("👏");snd("ding",.5);setTimeout(()=>quiz(w,n+1,pts+(fault?0:1)),1100)}
+  else{fault=true;b.classList.add("no");b.disabled=true;document.getElementById("m").textContent="Essaie encore ! 💪";snd(Math.random()<.5?"retry_fr":"retry_en")}})}
+
+function defi(w){app.innerHTML=topbar(w.id,"Le défi en famille")+'<div class="card"><div class="big">🏆</div><div class="q" style="text-align:center">'+w.defi+'</div><p style="text-align:center;color:#6B6A85">Fais-le avec un adulte, puis appuie sur le bouton.</p><div class="row"><button class="btn" onclick="winDefi('+w.id+')">J\'ai relevé le défi ! ✅</button></div></div>'}
+function winDefi(id){if(win(id,"defi")){setTimeout(()=>week(id),900)}else week(id)}
+
+function bonus(w,n,pts){n=n||0;pts=pts||0;
+ if(n>=3){win(w.id,"bonus");app.innerHTML=topbar(w.id,"Écoute et choisis")+'<div class="card" style="text-align:center"><div class="big">🎧</div><div class="q">Tu as tout trouvé !</div><p>'+pts+' / 3 du premier coup. Étoile gagnée ⭐</p><div class="row"><button class="btn" onclick="bonus(WEEKS['+(w.id-1)+'])">Rejouer</button><button class="btn alt" onclick="week('+w.id+')">Retour</button></div></div>';return}
+ if(n===0){window.__bq=shuffle(w.words).slice(0,3)}
+ const target=window.__bq[n],others=shuffle(w.words.filter(x=>x!==target)).slice(0,2),opts=shuffle([target].concat(others));let fault=false,locked=false;
+ app.innerHTML=topbar(w.id,"Écoute "+(n+1)+" / 3")+'<div class="card" style="text-align:center"><div class="q">Écoute le mot, puis choisis la bonne image</div><button class="btn" onclick="say(\''+target[1]+'\',\'en-US\','+w.id+')">🔊 Écouter</button><div class="opts" style="margin-top:16px;grid-template-columns:repeat(3,1fr)">'+opts.map(o=>'<button class="opt" style="font-size:46px" data-w="'+o[1]+'">'+o[2]+'</button>').join("")+'</div><div class="msg" id="m">Trouve la bonne image pour continuer 🔓</div></div>';
+ setTimeout(()=>say(target[1],"en-US",w.id),300);
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(locked||b.disabled)return;const good=b.dataset.w===target[1];
+  if(good){locked=true;b.classList.add("ok");document.getElementById("m").textContent="Bravo ! ✅";pop("👏");snd("ding",.5);setTimeout(()=>bonus(w,n+1,pts+(fault?0:1)),1200)}
+  else{fault=true;b.classList.add("no");b.disabled=true;document.getElementById("m").textContent="Essaie encore ! 💪";snd(Math.random()<.5?"retry_fr":"retry_en")}})}
+home();
+</script></body></html>
