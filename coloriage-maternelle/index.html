@@ -129,7 +129,7 @@ const COLS={rouge:"#E63946",jaune:"#FFD60A",vert:"#38B000",orange:"#FF8C1A",viol
 
 const COL_EN={rouge:"red",jaune:"yellow",vert:"green",orange:"orange",violet:"purple",bleu:"blue",marron:"brown",gris:"gray",rose:"pink"};
 const PAL=["rouge","jaune","vert","orange","violet","bleu","marron","gris","rose"];
-const AUDIO_OK=true;let CUR=null,ADV=null;function cancelAdv(){clearTimeout(ADV);ADV=null}
+const AUDIO_OK=true;let CUR=null,ADV=null;let BT=0;function cancelAdv(){clearTimeout(ADV);ADV=null;BT++}
 // ====== SON : lecteurs réutilisables, "débloqués" par le premier toucher de l'enfant ======
 // (les téléphones bloquent un son lancé tout seul ; un lecteur déjà activé par un toucher peut ensuite parler seul)
 const SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
@@ -184,6 +184,24 @@ function home(){if(SUIVI_URL&&!PROFILE)return profil();cancelAdv();stopAll();con
  h+='<div class="bar">'+n+' ⭐ / '+TOTAL+'<br><small style="font-size:15px">Choisis un thème</small></div><div class="grid">'+
  THEMES.map((t,i)=>'<button class="fr th'+(nTheme(t)>=t.items.length?' ok':'')+'" onclick="theme('+i+')"><div class="e">'+t.e+'</div><div class="t">'+t.titre+'</div><div class="s">'+nTheme(t)+'/'+t.items.length+(nTheme(t)>=t.items.length?' 🏅':' ⭐')+'</div></button>').join("")+'</div>';
  app.innerHTML=h}
+
+
+// ====== ENCHAÎNEMENT : thème maîtrisé -> thème suivant -> ... -> fin ======
+function chain(names,done){stopAll();let i=0;const step=()=>{if(i>=names.length){if(done)done();return}CUR=play(names[i++],1,step)};step()}
+function nextTheme(ti){for(let d=1;d<=THEMES.length;d++){const j=(ti+d)%THEMES.length;if(nTheme(THEMES[j])<THEMES[j].items.length)return j}return -1}
+function badges(ti){return '<div style="display:flex;gap:10px;justify-content:center;margin:14px 0;flex-wrap:wrap">'+THEMES.map((x,j)=>'<div style="background:#fff;border-radius:18px;padding:8px 12px;font-size:30px;box-shadow:0 2px 6px #0002;'+(j===ti?'outline:4px solid #FFE08A;':'')+'">'+x.e+'<div style="font-size:18px">'+(nTheme(x)>=x.items.length?'✅':'⬜')+'</div></div>').join("")+'</div>'}
+function bravo(ti){cancelAdv();stopAll();const t=THEMES[ti],nx=nextTheme(ti);if(nx<0)return fin();
+ const T=THEMES[nx],k=Math.max(0,T.items.findIndex(x=>!S.done[x.id]));
+ app.innerHTML='<div class="dip" style="padding:22px"><div style="font-size:70px">🏅</div><h2>Bravo ! Tu maîtrises<br>'+t.titre.toLowerCase()+' !</h2><p>You master the '+t.id.replace("legumes","vegetables").replace("maison","pets").replace("sauvages","wild animals")+'!</p></div>'+badges(ti)+
+ '<div class="bar">Maintenant / Now :<br>'+T.e+' '+T.titre+'</div><div style="text-align:center;margin-top:12px"><button class="btn" onclick="cancelAdv();game('+nx+','+k+')">Continuer ➡ Continue</button></div>';
+ const tok=BT;const go=()=>{if(tok!==BT)return;cancelAdv();game(nx,k)};
+ chain(["mast_"+t.id+"_fr","mast_"+t.id+"_en","go_"+nx_id(T)+"_fr","go_"+nx_id(T)+"_en"],()=>{if(tok!==BT)return;clearTimeout(ADV);ADV=setTimeout(go,900)});
+ clearTimeout(ADV);ADV=setTimeout(go,22000)}
+function nx_id(T){return T.id}
+function fin(){cancelAdv();stopAll();
+ app.innerHTML='<div class="dip" style="padding:26px"><div style="font-size:90px">🏆</div><h2>Grand artiste !</h2><p>Tu as tout maîtrisé : fruits, légumes, animaux !<br>You mastered everything!</p></div>'+badges(-1)+
+ '<div style="text-align:center;margin-top:12px"><button class="btn" onclick="home()">🏠 Rejouer / Play again</button></div>';
+ chain(["fanfare","fin_fr","fin_en"]);}
 
 function theme(ti,q){const t=THEMES[ti];cancelAdv();stopAll();if(!q)sayFR_EN("t_"+t.id+"_fr","t_"+t.id+"_en");const n=nTheme(t);let h='<div class="top"><button class="btn sm" onclick="home()">🏠</button><button class="btn sm pk" onclick="sayFR_EN(\'t_'+t.id+'_fr\',\'t_'+t.id+'_en\')">🔊</button></div>';
  if(n>=t.items.length)h+='<div class="dip"><div style="font-size:50px">🏅</div><h2>Petit artiste !</h2><p>'+t.titre+' : tout colorié !</p></div>';
@@ -241,7 +259,7 @@ function game(ti,i){cancelAdv();const t=THEMES[ti],f=t.items[i];let chosen=null,
   const k=order.find(x=>!S.done[t.items[x].id]);
   const big=!was&&(themeDone||all);
   if(k!==undefined){msgEl.textContent="Bravo ! ⭐ On continue… ➡";ADV=setTimeout(()=>game(ti,k),3300)}
-  else{ADV=setTimeout(()=>theme(ti,true),big?6500:2800)}
+  else{ADV=setTimeout(()=>bravo(ti),big?6500:3300)}
   document.getElementById("nx").innerHTML=(k!==undefined?'<button class="btn" onclick="game('+ti+','+k+')">Suivant ➡</button>':'')+'<button class="btn pk" onclick="theme('+ti+')">⬅ Thème</button>'}
 }
 home();
