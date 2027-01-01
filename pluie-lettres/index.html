@@ -65,6 +65,8 @@ body.ingame header.brand{display:none}
 .tile{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;border-radius:20px;font:900 46px "Trebuchet MS",Verdana,sans-serif;color:#17324D;box-shadow:0 5px 0 rgba(0,0,0,.2),0 0 0 3px #fff inset;cursor:pointer;will-change:transform}
 .tile.gone{transition:opacity .25s,scale .25s;opacity:0;scale:1.6;pointer-events:none}
 .tile.bad{background:#E63946!important;color:#fff;animation:sh .3s;transition:opacity .4s .2s;opacity:0;pointer-events:none}
+.tile.land{animation:sq .35s ease-out}@keyframes sq{0%{scale:1 1}30%{scale:1.3 .7}60%{scale:.93 1.12}100%{scale:1 1}}
+.tile.land.miss{transition:opacity .4s .3s}
 .tile.miss{transition:opacity .4s;opacity:0;pointer-events:none}
 .tgt{display:flex;align-items:center;justify-content:center;gap:14px;font:900 58px "Trebuchet MS",Verdana,sans-serif;color:#0B7A86}
 .tgt small{font-size:15px;color:#17324D;font-weight:700;display:block}
@@ -84,13 +86,18 @@ const AUDIO_OK=true;let CUR=null,ADV=null;let BT=0;function cancelAdv(){clearTim
 // ====== SON : lecteurs réutilisables, "débloqués" par le premier toucher de l'enfant ======
 // (les téléphones bloquent un son lancé tout seul ; un lecteur déjà activé par un toucher peut ensuite parler seul)
 const SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
-const POOL=[];for(let i=0;i<6;i++){try{POOL.push(new Audio())}catch(e){}}
+const POOL=[];for(let i=0;i<10;i++){try{POOL.push(new Audio())}catch(e){}}
 let unlockedAudio=false,poolRR=0,tokN=0;
 function unlockAudio(){if(unlockedAudio)return;unlockedAudio=true;POOL.forEach(a=>{try{a.src=SIL;const p=a.play();if(p&&p.catch)p.catch(()=>{unlockedAudio=false})}catch(e){unlockedAudio=false}})}
 ["touchstart","touchend","pointerdown","mousedown","click","keydown"].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}));
 function audioBlocked(){const r=document.getElementById("rep");if(r)r.classList.add("hint")}
+let fxRR=0,lastLand=0;
+function playFx(name,vol){try{const P=POOL.slice(6);if(!P.length)return;let a=P.find(x=>x.paused||x.ended);if(!a)a=P[fxRR++%P.length];
+ a.onended=null;try{a.pause()}catch(e){}a.src="audio/"+name+".mp3";a.volume=vol||.5;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function landSound(isTarget){const n=Date.now();if(n-lastLand<110)return;lastLand=n;
+ if(isTarget)playFx("boum",.6);else playFx(["pom","bop"][Math.floor(Math.random()*2)],.42)}
 function play(name,vol,onend){try{
- let a=POOL.find(x=>x.paused||x.ended);if(!a)a=POOL[poolRR++%POOL.length];
+ let a=POOL.slice(0,6).find(x=>x.paused||x.ended);if(!a)a=POOL[poolRR++%6];
  const tok=++tokN;a._tok=tok;a.onended=null;try{a.pause()}catch(e){}
  a.src="audio/"+name+".mp3";a.volume=vol||1;
  a.onended=onend?()=>{if(a._tok!==tok)return;a.onended=null;onend()}:null;
@@ -230,7 +237,7 @@ function round(gi,li,replay){cancelAdv();stopAll();stopLoop();setTop(1);
    if(G.spawn<=0&&G.sent<TOTAL_T){const act=G.tiles.filter(t=>!t.dead&&t.tgt).length,isT=act===0||Math.random()<.4;if(isT)G.sent++;mk(isT);G.spawn=(1.15+Math.random()*.35)/(G.spd*G.f)}}
   const v=(H()/7.6)*G.spd*G.f;
   for(const t of G.tiles){if(t.dead){continue}t.y+=v*dt;t.x=Math.max(8,Math.min(t.x,W()-t.T-10));
-   if(t.y+t.T>=H()){t.dead=true;t.el.classList.add("miss");
+   if(t.y+t.T>=H()){t.dead=true;t.y=H()-t.T;t.el.style.transform="translate("+t.x+"px,"+t.y+"px)";t.el.classList.add("land","miss");landSound(t.tgt);
     if(t.tgt&&!G.lock){G.miss++;msg.textContent="Presque ! Regarde bien 👀 Almost!"}}
    t.el.style.transform="translate("+t.x+"px,"+t.y+"px)"}
   G.tiles=G.tiles.filter(t=>{if(t.dead&&(now-(t.tt=t.tt||now))>900){t.el.remove();return false}return true});
