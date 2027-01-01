@@ -105,9 +105,9 @@ body.ingame header.brand{display:none}
 <div id="stick"><img src="../logo.png" alt="Logo Le Berceau des Merveilles"><div class="nm"><b>Le Berceau des Merveilles</b><span>École franco-américaine · Franco-American School</span></div></div>
 <header class="brand"><div class="logo"><img src="../logo.png" alt="Le Berceau des Merveilles"></div><div class="sch">École franco-américaine<span>Franco-American School</span></div><div style="margin-top:6px">🔤 Écoute et touche la syllabe<small>Lecture · Reading — Syllable game</small></div></header>
 <main id="app"></main>
-<footer><div style="font-size:12px;opacity:.7;margin-bottom:6px">version 6</div><a href="../accueil/" style="display:inline-block;margin-bottom:10px;font-size:14px">🏠 Tous les jeux · All games</a><b>Le Berceau des Merveilles</b>École franco-américaine · Franco-American School<div class="adr">📍 Direction générale : ATT-Bougou, vers les 1008 Logements<br>📍 Annexe : Sirakoro Neguetana, rue de la station Petro Or<br>📞 <a href="tel:+22375134715">75 13 47 15</a> · <a href="tel:+22382010633">82 01 06 33</a><br>💬 WhatsApp : <a href="https://wa.me/22351511005">51 51 10 05</a> · <a href="https://wa.me/22382010633">82 01 06 33</a></div></footer>
+<footer><div style="font-size:12px;opacity:.7;margin-bottom:6px">version 7</div><a href="../accueil/" style="display:inline-block;margin-bottom:10px;font-size:14px">🏠 Tous les jeux · All games</a><b>Le Berceau des Merveilles</b>École franco-américaine · Franco-American School<div class="adr">📍 Direction générale : ATT-Bougou, vers les 1008 Logements<br>📍 Annexe : Sirakoro Neguetana, rue de la station Petro Or<br>📞 <a href="tel:+22375134715">75 13 47 15</a> · <a href="tel:+22382010633">82 01 06 33</a><br>💬 WhatsApp : <a href="https://wa.me/22351511005">51 51 10 05</a> · <a href="https://wa.me/22382010633">82 01 06 33</a></div></footer>
 <script>
-const APP_V=6;
+const APP_V=7;
 (function(){try{const u=new URL(location.href);if(Number(u.searchParams.get("v"))>=APP_V&&u.searchParams.get("nc"))return;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.v>APP_V){u.searchParams.set("v",j.v);u.searchParams.set("nc",Date.now());location.replace(u.toString())}}).catch(()=>{})}catch(e){}})();
 const LEVELS=[["Les voyelles", [["a", "avion", "✈️"], ["i", "île", "🏝️"], ["o", "orange", "🍊"], ["u", "usine", "🏭"], ["ou", "ours", "🐻"]]], ["Les e", [["e", "cheval", "🐴"], ["é", "école", "🏫"], ["è", "mère", "👩"], ["ê", "tête", "🙂"]]], ["M", [["ma", "maman", "👩"], ["mi", "micro", "🎤"], ["mo", "moto", "🏍️"], ["mu", "mur", "🧱"], ["mé", "médecin", "🧑‍⚕️"]]], ["L", [["la", "lapin", "🐰"], ["li", "lit", "🛏️"], ["lo", "locomotive", "🚂"], ["lu", "lune", "🌙"], ["lé", "légume", "🥕"]]], ["R", [["ra", "radio", "📻"], ["ri", "riz", "🍚"], ["ro", "robe", "👗"], ["ru", "rue", "🛣️"], ["ré", "réveil", "⏰"]]], ["P", [["pa", "papa", "👨"], ["pi", "piment", "🌶️"], ["po", "pomme", "🍎"], ["pu", "purée", "🥔"], ["pé", "pétale", "🌸"]]], ["T", [["ta", "tasse", "☕"], ["ti", "tigre", "🐯"], ["to", "tomate", "🍅"], ["tu", "tulipe", "🌷"], ["té", "téléphone", "📞"]]], ["D", [["da", "datte", "🌴"], ["di", "dinde", "🦃"], ["do", "docteur", "🩺"], ["du", "dune", "🏜️"], ["dé", "désert", "🌵"]]], ["B", [["ba", "banane", "🍌"], ["bi", "bicyclette", "🚲"], ["bo", "bol", "🥣"], ["bu", "bus", "🚌"], ["bé", "bébé", "👶"]]], ["N", [["na", "nage", "🏊"], ["ni", "nid", "🪺"], ["no", "nord", "🧭"], ["nu", "nuage", "☁️"], ["né", "nénuphar", "🪷"]]], ["F", [["fa", "famille", "👪"], ["fi", "fille", "👧"], ["fo", "forêt", "🌳"], ["fu", "fumée", "💨"], ["fé", "fée", "🧚"]]], ["S", [["sa", "sac", "🎒"], ["si", "sirop", "🍯"], ["so", "soleil", "☀️"], ["su", "sucre", "🍬"], ["sé", "séchoir", "🧺"]]], ["V", [["va", "vache", "🐄"], ["vi", "vis", "🔩"], ["vo", "volcan", "🌋"], ["vu", "vue", "👀"], ["vé", "vélo", "🚴"]]], ["CH", [["cha", "chat", "🐱"], ["chi", "chiffre", "🔢"], ["cho", "chocolat", "🍫"], ["chu", "chuchoter", "🤫"], ["ché", "chéri", "❤️"]]], ["C K", [["ca", "camion", "🚚"], ["co", "coq", "🐓"], ["cu", "cube", "🧊"], ["ki", "kiwi", "🥝"], ["ko", "koala", "🐨"]]], ["G", [["ga", "gâteau", "🎂"], ["go", "gomme", "🧽"], ["gui", "guitare", "🎸"], ["gué", "guépard", "🐆"]]], ["J", [["ja", "jardin", "🌳"], ["jo", "joli", "🌺"], ["ju", "jupe", "👗"], ["jou", "jouet", "🧸"]]]];
@@ -138,7 +138,7 @@ function pop(s){const d=document.createElement("div");d.className="pop";d.textCo
 // ====== SUIVI DES ENFANTS (désactivé tant que SUIVI_URL est vide) ======
 const SUIVI_URL="https://script.google.com/macros/s/AKfycbw4tDiMw1gYLpQLOgpzUlDFJttQUb0QLi2-VA4Q4giAnGGeBESzEOQSE90BItOpAm6r/exec",SUIVI_TOKEN="JEUEBMSCHOOL";
 const CLASSES=["Crèche","Maternelle 1 A","Maternelle 1 B","Maternelle 2 A","Maternelle 2 B","Grande section","CP","CE1"];
-let PROFILE=null;try{PROFILE=JSON.parse(localStorage.getItem("colo2_profile")||"null")}catch(e){}
+let PROFILE=null; /* jamais mémorisé : le prénom est redemandé à chaque ouverture */
 const SKEY=()=>(SUIVI_URL&&PROFILE)?"syl_"+PROFILE.nom.toLowerCase()+"|"+PROFILE.classe:"syl";
 let S={lv:{},wrong:{}};
 function loadS(){S={lv:{},wrong:{}};try{const r=localStorage.getItem(SKEY());if(r)S=JSON.parse(r)}catch(e){}}
@@ -153,11 +153,11 @@ function profil(){document.body.classList.remove('ingame');stopAll();cancelAdv()
  '<select id="cl" style="width:100%;font:700 20px Trebuchet MS,Verdana,sans-serif;padding:12px;border:3px solid #D6EEF5;border-radius:16px;color:#17324D;background:#fff"><option value="">Classe / Class</option>'+CLASSES.map(c=>'<option>'+c+'</option>').join("")+'</select>'+
  '<div id="pe" class="msg bad" style="font-size:16px;min-height:22px;margin-top:8px"></div><div class="row"><button class="btn" id="pok">C\'est parti ! 🚀</button></div>'+
  '<p style="font-size:12px;opacity:.7;text-align:center;margin:12px 0 0">L\'école voit le prénom et les résultats du jeu pour suivre les progrès de ton enfant. · The school sees the first name and game results to follow your child\'s progress.</p></div>';
- if(PROFILE){document.getElementById("pn").value=PROFILE.nom;document.getElementById("cl").value=PROFILE.classe}
+ 
  document.getElementById("pok").onclick=()=>{let n=document.getElementById("pn").value.replace(/\s+/g," ").trim(),c=document.getElementById("cl").value;
   if(n.length<2){document.getElementById("pe").textContent="Écris ton prénom ✏️";return}
   if(!c){document.getElementById("pe").textContent="Choisis ta classe 👆";return}
-  n=n.charAt(0).toUpperCase()+n.slice(1);PROFILE={nom:n,classe:c};try{localStorage.setItem("colo2_profile",JSON.stringify(PROFILE))}catch(e){}loadS();ASKED=true;home()}}
+  n=n.charAt(0).toUpperCase()+n.slice(1);PROFILE={nom:n,classe:c};loadS();ASKED=true;home()}}
 function save(){try{localStorage.setItem(SKEY(),JSON.stringify(S))}catch(e){}}
 
 // ====== ÉCOUTE ET TOUCHE LA SYLLABE ======
@@ -180,7 +180,7 @@ function starsTxt(n){return n?"⭐".repeat(n)+"☆".repeat(3-n):"☆☆☆"}
 
 function home(){cancel();setTop(0);if(SUIVI_URL&&(!PROFILE||!ASKED))return profil();
  let h='';
- if(SUIVI_URL&&PROFILE)h+='<div style="text-align:center;margin-bottom:8px;font-size:15px">👤 <b>'+esc(PROFILE.nom)+'</b> · '+PROFILE.classe+' · <a href="#" onclick="profil();return false" style="color:#0B7A86;font-weight:700">changer / change</a></div>';
+ if(SUIVI_URL&&PROFILE)h+='<div style="text-align:center;margin-bottom:8px;font-size:15px">👤 <b>'+esc(PROFILE.nom)+'</b> · '+PROFILE.classe+' · <a href="#" onclick="profil();return false" style="color:#0B7A86;font-weight:700">autre enfant · another child</a></div>';
  if(nDone()>=NL)h+='<div class="dip"><div style="font-size:60px">🏆</div><h2>Tu sais lire toutes les syllabes !</h2></div>';
  const nx=LEVELS.findIndex((l,i)=>!(S.lv[i]&&S.lv[i].done)&&lvOK(i));
  h+='<div class="bar">'+nStars()+' ⭐ / '+(NL*3)+'<br><small style="font-size:15px">Touche un niveau pour jouer · Tap a level to play</small></div>';
