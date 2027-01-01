@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>La pluie des lettres · Le Berceau des Merveilles</title><link rel="icon" href="../icon.png"><link rel="apple-touch-icon" href="../icon.png">
+<style>
+:root{--teal:#0FA3B1;--sun:#FFB703;--pink:#FB6F92;--bg:#EFFAFF;--ink:#17324D}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;font-family:"Trebuchet MS",Verdana,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;user-select:none;-webkit-user-select:none}
+header{background:var(--teal);color:#fff;padding:10px 12px 12px;text-align:center;font-size:21px;font-weight:700}
+.brand{padding:10px 12px 12px}
+.logo{background:#fff;border-radius:18px;display:inline-block;padding:6px 16px;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.logo img{height:68px;width:auto;display:block}
+.sch{margin:8px 0 2px;font-size:14px;font-weight:700;letter-spacing:.2px}
+.sch span{display:block;font-weight:400;font-size:12px;opacity:.95}
+footer{max-width:640px;margin:10px auto 26px;padding:0 16px;text-align:center;font-size:12px;opacity:.75}
+footer b{display:block;font-size:13px}
+footer .adr{margin-top:8px;font-size:12px;line-height:1.6;font-weight:400}
+footer a{color:inherit;font-weight:700;text-decoration:underline}
+
+
+header small{display:block;color:#FFE08A;font-size:12px;font-weight:400;margin-top:2px}
+main{max-width:560px;margin:0 auto;padding:12px}
+.btn{border:0;border-radius:18px;padding:14px 22px;font:700 20px "Trebuchet MS",Verdana,sans-serif;background:var(--sun);color:var(--ink);box-shadow:0 5px 0 #d99500;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #d99500}
+.btn.pk{background:var(--pink);color:#fff;box-shadow:0 5px 0 #c94a6e}
+.btn.sm{padding:8px 14px;font-size:16px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid.g3{grid-template-columns:1fr 1fr 1fr;gap:10px}
+.fr{background:#fff;border:3px solid #D6EEF5;border-radius:24px;padding:10px;text-align:center;cursor:pointer;font-family:inherit;color:var(--ink)}
+.fr .e{font-size:64px;line-height:1.1}.fr .s{font-size:20px;min-height:26px;font-weight:700}
+.g3 .fr{padding:8px 4px}.g3 .fr .e{font-size:46px}
+.fr.ok{background:#E6FAD9;border-color:#5CC44B}
+.th{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:170px}
+.th .e{font-size:72px}.th .t{font-size:19px;font-weight:700;margin:4px 0}
+.bar{background:#fff;border-radius:20px;padding:12px;text-align:center;margin-bottom:12px;font-size:22px}
+.stage{position:relative;width:min(92vw,56vh,460px);aspect-ratio:1/1;margin:0 auto;background:#fff;border-radius:26px;border:4px solid #D6EEF5;overflow:hidden}
+.stage.out{border-color:#E63946;animation:sh .35s}
+.msg.bad{color:#E63946}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#lines{pointer-events:none}
+#paint{touch-action:none}
+.pal{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.col{width:50px;height:50px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #B9D4DE,0 4px 6px rgba(0,0,0,.2);cursor:pointer;padding:0}
+.col.sel{box-shadow:0 0 0 5px var(--ink),0 4px 6px rgba(0,0,0,.2);transform:scale(1.12)}
+.col.shake{animation:sh .4s}.col.hint,.btn.hint{animation:pu .7s infinite}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+@keyframes pu{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
+.msg{text-align:center;font-size:21px;font-weight:700;min-height:32px}
+.pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(0);font-size:110px;pointer-events:none;z-index:9;animation:pp 1.1s ease-out forwards}
+@keyframes pp{0%{transform:translate(-50%,-50%) scale(0)}40%{transform:translate(-50%,-50%) scale(1.3)}100%{transform:translate(-50%,-80%) scale(1);opacity:0}}
+.dip{text-align:center;background:linear-gradient(#0FA3B1,#0B7A86);color:#fff;border-radius:24px;padding:18px;margin-bottom:14px}.dip h2{color:#FFE08A;margin:6px 0}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+
+/* Bandeau école toujours visible (logo + nom FR/EN) */
+#stick{position:sticky;top:0;z-index:60;background:#fff;border-bottom:4px solid var(--sun);display:flex;align-items:center;gap:10px;padding:5px 10px;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+#stick img{height:46px;width:auto;display:block;flex:none}
+#stick .nm{line-height:1.15;text-align:left;color:var(--ink)}
+#stick .nm b{display:block;font-size:15px;color:#0B7A86}
+#stick .nm span{display:block;font-size:12px;font-weight:700}
+body.ingame header.brand{display:none}
+@media(max-width:360px){#stick .nm b{font-size:13px}#stick .nm span{font-size:11px}#stick img{height:40px}}
+
+.rain{position:relative;width:100%;max-width:560px;height:min(50vh,440px);margin:0 auto;border-radius:26px;border:4px solid #BFE3F2;overflow:hidden;background:linear-gradient(#CFEFFF,#EAF8FF 70%,#fff);touch-action:none}
+.rain .gr{position:absolute;left:0;right:0;bottom:0;height:26px;background:linear-gradient(#5CC44B,#3E9B33);border-top:4px solid #2F7E27}
+.tile{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;border-radius:20px;font:900 46px "Trebuchet MS",Verdana,sans-serif;color:#17324D;box-shadow:0 5px 0 rgba(0,0,0,.2),0 0 0 3px #fff inset;cursor:pointer;will-change:transform}
+.tile.gone{transition:opacity .25s,scale .25s;opacity:0;scale:1.6;pointer-events:none}
+.tile.bad{background:#E63946!important;color:#fff;animation:sh .3s;transition:opacity .4s .2s;opacity:0;pointer-events:none}
+.tile.miss{transition:opacity .4s;opacity:0;pointer-events:none}
+.tgt{display:flex;align-items:center;justify-content:center;gap:14px;font:900 58px "Trebuchet MS",Verdana,sans-serif;color:#0B7A86}
+.tgt small{font-size:15px;color:#17324D;font-weight:700;display:block}
+.dots{font-size:30px;letter-spacing:4px;text-align:center}
+.lv{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:120px}
+.lv .t{font:900 34px "Trebuchet MS",Verdana,sans-serif;color:#0B7A86}.lv .s{font-size:18px;font-weight:700}
+.chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+.chip{background:#EAF8FF;border:2px solid #BFE3F2;border-radius:10px;padding:2px 9px;font-weight:900;font-size:18px}.chip.ok{background:#E6FAD9;border-color:#5CC44B}
+</style></head><body>
+<div id="stick"><img src="../logo.png" alt="Logo Le Berceau des Merveilles"><div class="nm"><b>Le Berceau des Merveilles</b><span>École franco-américaine · Franco-American School</span></div></div>
+<header class="brand"><div class="logo"><img src="../logo.png" alt="Le Berceau des Merveilles"></div><div class="sch">École franco-américaine<span>Franco-American School</span></div><div style="margin-top:6px">🌧️ La pluie des lettres<small>Maternelle · Kindergarten — Alphabet game</small></div></header>
+<main id="app"></main>
+<footer><a href="../accueil/" style="display:inline-block;margin-bottom:10px;font-size:14px">🏠 Tous les jeux · All games</a><b>Le Berceau des Merveilles</b>École franco-américaine · Franco-American School<div class="adr">📍 Direction générale : ATT-Bougou, vers les 1008 Logements<br>📍 Annexe : Sirakoro Neguetana, rue de la station Petro Or<br>📞 <a href="tel:+22375134715">75 13 47 15</a> · <a href="tel:+22382010633">82 01 06 33</a><br>💬 WhatsApp : <a href="https://wa.me/22351511005">51 51 10 05</a> · <a href="https://wa.me/22382010633">82 01 06 33</a></div></footer>
+<script>
+const SCHOOL=1;
+const AUDIO_OK=true;let CUR=null,ADV=null;let BT=0;function cancelAdv(){clearTimeout(ADV);ADV=null;BT++}
+// ====== SON : lecteurs réutilisables, "débloqués" par le premier toucher de l'enfant ======
+// (les téléphones bloquent un son lancé tout seul ; un lecteur déjà activé par un toucher peut ensuite parler seul)
+const SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+const POOL=[];for(let i=0;i<6;i++){try{POOL.push(new Audio())}catch(e){}}
+let unlockedAudio=false,poolRR=0,tokN=0;
+function unlockAudio(){if(unlockedAudio)return;unlockedAudio=true;POOL.forEach(a=>{try{a.src=SIL;const p=a.play();if(p&&p.catch)p.catch(()=>{unlockedAudio=false})}catch(e){unlockedAudio=false}})}
+["touchstart","touchend","pointerdown","mousedown","click","keydown"].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}));
+function audioBlocked(){const r=document.getElementById("rep");if(r)r.classList.add("hint")}
+function play(name,vol,onend){try{
+ let a=POOL.find(x=>x.paused||x.ended);if(!a)a=POOL[poolRR++%POOL.length];
+ const tok=++tokN;a._tok=tok;a.onended=null;try{a.pause()}catch(e){}
+ a.src="audio/"+name+".mp3";a.volume=vol||1;
+ a.onended=onend?()=>{if(a._tok!==tok)return;a.onended=null;onend()}:null;
+ const p=a.play();if(p&&p.catch)p.catch(()=>{if(name.indexOf("p_")===0)audioBlocked()});
+ return{pause(){if(a._tok===tok){a.onended=null;try{a.pause()}catch(e){}}}}}catch(e){}}
+function stopAll(){try{if(CUR){CUR.pause();CUR=null}}catch(e){}}
+function sayFR_EN(fr,en){stopAll();CUR=play(fr,1,()=>{CUR=play(en)})}
+function pop(s){const d=document.createElement("div");d.className="pop";d.textContent=s;document.body.appendChild(d);setTimeout(()=>d.remove(),1200)}
+
+// ====== SUIVI DES ENFANTS (désactivé tant que SUIVI_URL est vide) ======
+const SUIVI_URL="https://script.google.com/macros/s/AKfycbw4tDiMw1gYLpQLOgpzUlDFJttQUb0QLi2-VA4Q4giAnGGeBESzEOQSE90BItOpAm6r/exec",SUIVI_TOKEN="JEUEBMSCHOOL";
+const CLASSES=["Crèche","Maternelle 1 A","Maternelle 1 B","Maternelle 2 A","Maternelle 2 B","Grande section"];
+let PROFILE=null;try{PROFILE=JSON.parse(localStorage.getItem("colo2_profile")||"null")}catch(e){}
+const SKEY=()=>(SUIVI_URL&&PROFILE)?"pluie_"+PROFILE.nom.toLowerCase()+"|"+PROFILE.classe:"pluie";
+let S={done:{}};
+function loadS(){S={done:{}};try{const r=localStorage.getItem(SKEY());if(r)S=JSON.parse(r)}catch(e){}}
+loadS();
+const QKEY="colo2_queue";let flushing=false;
+function track(ev){if(!SUIVI_URL||!PROFILE)return;ev.token=SUIVI_TOKEN;ev.prenom=PROFILE.nom;ev.classe=PROFILE.classe;let q=[];try{q=JSON.parse(localStorage.getItem(QKEY)||"[]")}catch(e){}q.push(ev);try{localStorage.setItem(QKEY,JSON.stringify(q.slice(-300)))}catch(e){}flush()}
+async function flush(){if(flushing||!SUIVI_URL)return;flushing=true;try{let q=JSON.parse(localStorage.getItem(QKEY)||"[]");while(q.length){await fetch(SUIVI_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(q[0])});q.shift();localStorage.setItem(QKEY,JSON.stringify(q))}}catch(e){}flushing=false}
+window.addEventListener("online",flush);setTimeout(flush,1500);
+function profil(){document.body.classList.remove('ingame');stopAll();cancelAdv();
+ app.innerHTML='<div class="bar" style="font-size:20px">👋 Bonjour ! / Hello!<br><small style="font-size:14px">Écris ton prénom · Write your first name</small></div>'+
+ '<div class="bar" style="text-align:left"><input id="pn" maxlength="20" autocomplete="off" placeholder="Prénom / First name" style="width:100%;font:700 22px Trebuchet MS,Verdana,sans-serif;padding:12px;border:3px solid #D6EEF5;border-radius:16px;margin-bottom:12px;color:#17324D">'+
+ '<select id="cl" style="width:100%;font:700 20px Trebuchet MS,Verdana,sans-serif;padding:12px;border:3px solid #D6EEF5;border-radius:16px;color:#17324D;background:#fff"><option value="">Classe / Class</option>'+CLASSES.map(c=>'<option>'+c+'</option>').join("")+'</select>'+
+ '<div id="pe" class="msg bad" style="font-size:16px;min-height:22px;margin-top:8px"></div><div class="row"><button class="btn" id="pok">C\'est parti ! 🚀</button></div>'+
+ '<p style="font-size:12px;opacity:.7;text-align:center;margin:12px 0 0">L\'école voit le prénom et les résultats du jeu pour suivre les progrès de ton enfant. · The school sees the first name and game results to follow your child\'s progress.</p></div>';
+ if(PROFILE){document.getElementById("pn").value=PROFILE.nom;document.getElementById("cl").value=PROFILE.classe}
+ document.getElementById("pok").onclick=()=>{let n=document.getElementById("pn").value.replace(/\s+/g," ").trim(),c=document.getElementById("cl").value;
+  if(n.length<2){document.getElementById("pe").textContent="Écris ton prénom ✏️";return}
+  if(!c){document.getElementById("pe").textContent="Choisis ta classe 👆";return}
+  n=n.charAt(0).toUpperCase()+n.slice(1);PROFILE={nom:n,classe:c};try{localStorage.setItem("colo2_profile",JSON.stringify(PROFILE))}catch(e){}loadS();home()}}
+function save(){try{localStorage.setItem(SKEY(),JSON.stringify(S))}catch(e){}}
+
+// ====== LA PLUIE DES LETTRES ======
+const GROUPS=["ABCD","EFGH","IJKL","MNOP","QRST","UVWX","YZ"];
+const NEED=3, COLORS=["#FFD166","#FF9EB5","#9BE564","#7FD6F5","#C7A8FF","#FFB27A"];
+const TOTAL=26, app=document.getElementById("app");
+const done=()=>Object.keys(S.done).length, nG=g=>GROUPS[g].split("").filter(c=>S.done[c]).length;
+let G=null,LOOP=null;
+function stopLoop(){clearInterval(LOOP);LOOP=null;G=null}
+function setTop(inGame){document.body.classList.toggle('ingame',!!inGame)}
+function home(){if(SUIVI_URL&&!PROFILE)return profil();setTop(0);cancelAdv();stopAll();stopLoop();
+ let h='';
+ if(SUIVI_URL&&PROFILE)h+='<div style="text-align:center;margin-bottom:8px;font-size:15px">👤 <b>'+PROFILE.nom.replace(/</g,"&lt;")+'</b> · '+PROFILE.classe+' · <a href="#" onclick="profil();return false" style="color:#0B7A86;font-weight:700">changer / change</a></div>';
+ if(done()>=TOTAL)h+='<div class="dip"><div style="font-size:60px">🏆</div><h2>Champion de l\'alphabet !</h2><p>Tu connais toutes les lettres. Bravo !</p></div>';
+ h+='<div class="bar">'+done()+' ⭐ / '+TOTAL+'<br><small style="font-size:15px">Choisis un niveau · Choose a level</small></div><div class="grid">'+
+ GROUPS.map((g,i)=>'<button class="fr lv'+(nG(i)>=g.length?' ok':'')+'" onclick="level('+i+')"><div class="t">'+g[0]+' – '+g[g.length-1]+'</div><div class="chips">'+g.split("").map(c=>'<span class="chip'+(S.done[c]?' ok':'')+'">'+c+c.toLowerCase()+'</span>').join("")+'</div><div class="s">'+nG(i)+'/'+g.length+(nG(i)>=g.length?' 🏅':' ⭐')+'</div></button>').join("")+'</div>';
+ app.innerHTML=h}
+function nextLetter(gi){return GROUPS[gi].split("").findIndex(c=>!S.done[c])}
+function level(gi){const li=nextLetter(gi);if(li<0){GROUPS_REPLAY=true;return round(gi,0,true)}round(gi,li)}
+let GROUPS_REPLAY=false;
+function nextGroup(gi){for(let d=1;d<=GROUPS.length;d++){const j=(gi+d)%GROUPS.length;if(nG(j)<GROUPS[j].length)return j}return -1}
+function chain(names,fin){stopAll();let i=0;const step=()=>{if(i>=names.length){if(fin)fin();return}CUR=play(names[i++],1,step)};step()}
+function badges(gi){return '<div style="display:flex;gap:8px;justify-content:center;margin:12px 0;flex-wrap:wrap">'+GROUPS.map((g,j)=>'<div style="background:#fff;border-radius:14px;padding:6px 10px;font:900 18px Trebuchet MS,Verdana,sans-serif;box-shadow:0 2px 6px #0002;'+(j===gi?'outline:4px solid #FFE08A;':'')+'">'+g[0]+'-'+g[g.length-1]+'<div style="font-size:16px">'+(nG(j)>=g.length?'✅':'⬜')+'</div></div>').join("")+'</div>'}
+function bravo(gi){cancelAdv();stopAll();stopLoop();setTop(0);const nx=nextGroup(gi);if(nx<0)return fin();
+ const li=Math.max(0,nextLetter(nx)),tok=BT;const go=()=>{if(tok!==BT)return;cancelAdv();round(nx,li)};
+ app.innerHTML='<div class="dip" style="padding:22px"><div style="font-size:70px">🏅</div><h2>Bravo ! Tu maîtrises<br>le niveau '+(gi+1)+' !</h2><p>You master level '+(gi+1)+'!</p></div>'+badges(gi)+
+ '<div class="bar">Maintenant / Now :<br>🌧️ Niveau '+(nx+1)+' · '+GROUPS[nx][0]+' – '+GROUPS[nx][GROUPS[nx].length-1]+'</div><div style="text-align:center;margin-top:12px"><button class="btn" id="cont">Continuer ➡ Continue</button></div>';
+ document.getElementById("cont").onclick=()=>{cancelAdv();round(nx,li)};
+ chain(["m_"+(gi+1)+"_fr","m_"+(gi+1)+"_en","g_"+(nx+1)+"_fr","g_"+(nx+1)+"_en"],()=>{if(tok!==BT)return;clearTimeout(ADV);ADV=setTimeout(go,900)});
+ clearTimeout(ADV);ADV=setTimeout(go,22000)}
+function fin(){cancelAdv();stopAll();stopLoop();setTop(0);
+ app.innerHTML='<div class="dip" style="padding:26px"><div style="font-size:90px">🏆</div><h2>Champion de l\'alphabet !</h2><p>Tu connais toutes les lettres, de A à Z !<br>You know the whole alphabet!</p></div>'+badges(-1)+'<div style="text-align:center;margin-top:12px"><button class="btn" onclick="home()">🏠 Rejouer / Play again</button></div>';
+ chain(["fanfare","fin_fr","fin_en"])}
+
+function round(gi,li,replay){cancelAdv();stopAll();stopLoop();setTop(1);
+ const L=GROUPS[gi][li],l=L.toLowerCase();
+ const pool=GROUPS[gi].split("").concat(gi>0?GROUPS[gi-1].split(""):[]).filter(c=>c!==L);
+ app.innerHTML='<div class="top"><button class="btn sm" onclick="home()">🏠</button><button class="btn sm pk" id="rep">🔊 Écouter</button></div>'+
+ '<div class="bar" style="padding:8px"><div class="tgt"><div><small>Attrape · Catch</small></div><span>'+L+'</span><span>'+l+'</span></div><div class="dots" id="dots"></div></div>'+
+ '<div class="rain" id="rain"><div class="gr"></div></div><div class="msg" id="m" style="margin-top:8px">Touche vite ! · Tap fast! 👆</div>';
+ const rain=document.getElementById("rain"),msg=document.getElementById("m");
+ G={gi,li,L,l,tiles:[],catches:0,wrong:0,miss:0,f:1,spawn:0,last:Date.now(),t0:Date.now(),lock:false,n:0};
+ const say=()=>sayFR_EN("l_"+l+"_fr","l_"+l+"_en");
+ document.getElementById("rep").onclick=say;setTimeout(()=>{if(G&&G.L===L)say()},350);
+ const dots=()=>{document.getElementById("dots").textContent="⭐".repeat(G.catches)+"☆".repeat(Math.max(0,NEED-G.catches))};dots();
+ function W(){return rain.clientWidth}function H(){return rain.clientHeight-22}
+ function mk(isT){const T=Math.round(Math.min(78,Math.max(58,W()/6.2)));
+  let ch;if(isT)ch=Math.random()<.5?L:l;else{const c=pool[Math.floor(Math.random()*pool.length)];ch=Math.random()<.5?c:c.toLowerCase()}
+  let x=0,ok=false;for(let k=0;k<12&&!ok;k++){x=4+Math.random()*(W()-T-8);ok=G.tiles.every(t=>t.dead||t.y>T*1.5||Math.abs(t.x-x)>T*1.05)}
+  const el=document.createElement("div");el.className="tile";el.textContent=ch;el.style.width=el.style.height=T+"px";el.style.fontSize=Math.round(T*.7)+"px";el.style.background=COLORS[(G.n++)%COLORS.length];
+  const t={el,x,y:-T,T,ch,tgt:ch.toLowerCase()===l,dead:false};
+  el.addEventListener("pointerdown",e=>{e.preventDefault();hit(t)});rain.appendChild(el);G.tiles.push(t)}
+ function hit(t){if(t.dead||G.lock)return;t.dead=true;
+  if(t.tgt){t.el.classList.add("gone");G.catches++;dots();play("ding",.8);pop("⭐");
+   if(G.catches>=NEED)master();else msg.textContent=["Bravo ! 👏","Super ! 🌟","Très bien ! 😀"][G.catches%3]}
+  else{G.wrong++;t.el.classList.add("bad");msg.textContent="Essaie encore ! Try again! 🙂";msg.classList.add("bad");setTimeout(()=>msg.classList.remove("bad"),900);
+   if(G.wrong%3===1)play(Math.random()<.5?"retry_fr":"retry_en",.8)}}
+ function master(){G.lock=true;const was=!!S.done[L];S.done[L]=1;save();
+  if(!was)track({jeu:"Pluie de lettres",theme:"Niveau "+(gi+1)+" ("+GROUPS[gi][0]+"-"+GROUPS[gi][GROUPS[gi].length-1]+")",dessin:L+l,erreurs:G.wrong,sorties:G.miss,duree_s:Math.round((Date.now()-G.t0)/1000),etoiles_total:done()});
+  G.tiles.forEach(t=>{if(!t.dead){t.dead=true;t.el.classList.add("gone")}});
+  const gDone=nG(gi)>=GROUPS[gi].length,big=!was&&gDone&&!replay;stopAll();
+  if(big){play("fanfare");play("applause_long");setTimeout(()=>play("felic_fr"),1700);setTimeout(()=>play("congrats_en"),4500)}
+  else{play("ding",.8);play("applause",.7);setTimeout(()=>play(Math.random()<.5?"done_fr":"done_en"),1000)}
+  msg.textContent=big?"Niveau terminé ! 🏅":"Bravo ! Lettre "+L+l+" maîtrisée ✅";
+  const nl=nextLetter(gi);
+  if(nl>=0&&!replay)ADV=setTimeout(()=>round(gi,nl),3300);
+  else ADV=setTimeout(()=>replay?home():bravo(gi),big?6500:3000)}
+ function tick(){if(!G)return;const now=Date.now(),dt=Math.min(.1,(now-G.last)/1000);G.last=now;if(document.hidden)return;
+  if(!G.lock){G.spawn-=dt;
+   if(G.spawn<=0){const has=G.tiles.some(t=>!t.dead&&t.tgt&&t.y<H()*.6);mk(!has||Math.random()<.35);G.spawn=1.15/G.f+Math.random()*.35}}
+  const v=(H()/7.6)*G.f;
+  for(const t of G.tiles){if(t.dead){continue}t.y+=v*dt;t.x=Math.max(8,Math.min(t.x,W()-t.T-10));
+   if(t.y+t.T>=H()){t.dead=true;t.el.classList.add("miss");
+    if(t.tgt&&!G.lock){G.miss++;G.f=Math.max(.6,G.f-.12);msg.textContent="Presque ! Regarde bien 👀 Almost!";G.spawn=Math.min(G.spawn,.3)}}
+   t.el.style.transform="translate("+t.x+"px,"+t.y+"px)"}
+  G.tiles=G.tiles.filter(t=>{if(t.dead&&(now-(t.tt=t.tt||now))>900){t.el.remove();return false}return true})}
+ LOOP=setInterval(tick,33)}
+home();
+</script></body></html>
