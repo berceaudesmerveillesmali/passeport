@@ -79,7 +79,7 @@ body.ingame header.brand{display:none}
 <div id="stick"><img src="../logo.png" alt="Logo Le Berceau des Merveilles"><div class="nm"><b>Le Berceau des Merveilles</b><span>École franco-américaine · Franco-American School</span></div></div>
 <header class="brand"><div class="logo"><img src="../logo.png" alt="Le Berceau des Merveilles"></div><div class="sch">École franco-américaine<span>Franco-American School</span></div><div style="margin-top:6px">🌧️ La pluie des lettres<small>Maternelle · Kindergarten — Alphabet game</small></div></header>
 <main id="app"></main>
-<footer><a href="../accueil/" style="display:inline-block;margin-bottom:10px;font-size:14px">🏠 Tous les jeux · All games</a><b>Le Berceau des Merveilles</b>École franco-américaine · Franco-American School<div class="adr">📍 Direction générale : ATT-Bougou, vers les 1008 Logements<br>📍 Annexe : Sirakoro Neguetana, rue de la station Petro Or<br>📞 <a href="tel:+22375134715">75 13 47 15</a> · <a href="tel:+22382010633">82 01 06 33</a><br>💬 WhatsApp : <a href="https://wa.me/22351511005">51 51 10 05</a> · <a href="https://wa.me/22382010633">82 01 06 33</a></div></footer>
+<footer><div style="font-size:12px;opacity:.7;margin-bottom:6px">version 8</div><a href="../accueil/" style="display:inline-block;margin-bottom:10px;font-size:14px">🏠 Tous les jeux · All games</a><b>Le Berceau des Merveilles</b>École franco-américaine · Franco-American School<div class="adr">📍 Direction générale : ATT-Bougou, vers les 1008 Logements<br>📍 Annexe : Sirakoro Neguetana, rue de la station Petro Or<br>📞 <a href="tel:+22375134715">75 13 47 15</a> · <a href="tel:+22382010633">82 01 06 33</a><br>💬 WhatsApp : <a href="https://wa.me/22351511005">51 51 10 05</a> · <a href="https://wa.me/22382010633">82 01 06 33</a></div></footer>
 <script>
 const SCHOOL=1;
 const AUDIO_OK=true;let CUR=null,ADV=null;let BT=0;function cancelAdv(){clearTimeout(ADV);ADV=null;BT++}
@@ -94,6 +94,7 @@ function audioBlocked(){const r=document.getElementById("rep");if(r)r.classList.
 let fxRR=0,lastLand=0;
 function playFx(name,vol){try{const P=POOL.slice(6);if(!P.length)return;let a=P.find(x=>x.paused||x.ended);if(!a)a=P[fxRR++%P.length];
  a.onended=null;try{a.pause()}catch(e){}a.src="audio/"+name+".mp3";a.volume=vol||.5;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+let lastSp=0;function spawnSound(){const n=Date.now();if(n-lastSp<130)return;lastSp=n;playFx("pion_"+(1+Math.floor(Math.random()*3)),.33)}
 function landSound(isTarget){const n=Date.now();if(n-lastLand<110)return;lastLand=n;
  if(isTarget)playFx("boum",.6);else playFx(["pom","bop"][Math.floor(Math.random()*2)],.42)}
 function play(name,vol,onend){try{
@@ -146,8 +147,9 @@ function home(){TRY.L="";if(SUIVI_URL&&!PROFILE)return profil();setTop(0);cancel
  if(done()>=TOTAL)h+='<div class="dip"><div style="font-size:60px">🏆</div><h2>Champion de l\'alphabet !</h2><p>Tu connais toutes les lettres. Bravo !</p></div>';
  h+='<div class="bar">'+done()+' ⭐ / '+TOTAL+'<br><small style="font-size:15px">Choisis un niveau · Choose a level</small></div><div class="grid">'+
  GROUPS.map((g,i)=>'<button class="fr lv'+(nG(i)>=g.length?' ok':'')+'" onclick="level('+i+')"><div class="t">'+g[0]+' – '+g[g.length-1]+'</div><div class="chips">'+g.split("").map(c=>'<span class="chip'+(S.done[c]?' ok':'')+'">'+c+c.toLowerCase()+'</span>').join("")+'</div><div class="s">'+nG(i)+'/'+g.length+(nG(i)>=g.length?' 🏅':' ⭐')+'</div></button>').join("")+'</div>';
- h+='<div class="row"><button class="btn pk" onclick="records()">🏆 Mes records · My records</button></div>';
+ h+='<div class="row"><button class="btn pk" onclick="records()">🏆 Mes records · My records</button> <button class="btn sm" onclick="testSon()">🔈 Test du son</button></div>';
  app.innerHTML=h}
+function testSon(){unlockAudio();playFx("pion_2",.5);setTimeout(()=>playFx("pion_3",.5),350);setTimeout(()=>playFx("boum",.7),800);setTimeout(()=>playFx("pom",.5),1300);setTimeout(()=>play("ding",.8),1800)}
 function records(){setTop(0);cancelAdv();stopAll();stopLoop();S.rec=S.rec||{};const all=Object.keys(S.rec).length>=TOTAL,tot=Object.values(S.rec).reduce((a,b)=>a+b,0);
  app.innerHTML='<div class="top"><button class="btn sm" onclick="home()">🏠</button></div><div class="dip"><div style="font-size:50px">🏆</div><h2>Mes records</h2><p>Temps pour trouver toutes les lettres<br>Time to find all the letters</p></div><div class="grid g3">'+
   "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(c=>'<div class="fr'+(S.rec[c]?' ok':'')+'" style="cursor:default"><div class="e" style="font-size:34px;font-weight:900">'+c+c.toLowerCase()+'</div><div class="s">'+(S.rec[c]?'⏱ '+fmt(S.rec[c]):'—')+'</div></div>').join("")+'</div>'+(all?'<div class="bar" style="margin-top:12px">🏅 Alphabet complet : <b>'+fmt(tot)+'</b></div>':'')}
@@ -212,7 +214,7 @@ function round(gi,li,replay){cancelAdv();stopAll();stopLoop();setTop(1);
   let x=0,ok=false;for(let k=0;k<12&&!ok;k++){x=4+Math.random()*(W()-T-8);ok=G.tiles.every(t=>t.dead||t.y>T*1.5||Math.abs(t.x-x)>T*1.05)}
   const el=document.createElement("div");el.className="tile";el.textContent=ch;el.style.width=el.style.height=T+"px";el.style.fontSize=Math.round(T*.7)+"px";el.style.background=COLORS[(G.n++)%COLORS.length];if(isT&&TRY.n>=2)el.style.boxShadow='0 0 0 5px #FFE08A,0 0 18px 6px #FFD166,0 5px 0 rgba(0,0,0,.2)';
   const t={el,x,y:-T,T,ch,tgt:ch.toLowerCase()===l,dead:false};
-  el.addEventListener("pointerdown",e=>{e.preventDefault();hit(t)});rain.appendChild(el);G.tiles.push(t)}
+  el.addEventListener("pointerdown",e=>{e.preventDefault();hit(t)});rain.appendChild(el);G.tiles.push(t);spawnSound()}
  function hit(t){if(t.dead||G.lock)return;t.dead=true;G.taps++;
   if(t.tgt){t.el.classList.add("gone");G.catches++;dots();play("ding",.8);pop("⭐");
    if(G.catches>=NEED)master();else msg.textContent=["Bravo ! 👏","Super ! 🌟","Très bien ! 😀"][G.catches%3]}
