@@ -136,7 +136,7 @@ function sayFR_EN(fr,en){stopAll();CUR=play(fr,1,()=>{CUR=play(en)})}
 function pop(s){const d=document.createElement("div");d.className="pop";d.textContent=s;document.body.appendChild(d);setTimeout(()=>d.remove(),1200)}
 
 // ====== SUIVI DES ENFANTS (désactivé tant que SUIVI_URL est vide) ======
-const SUIVI_URL="",SUIVI_TOKEN="";
+const SUIVI_URL="https://script.google.com/macros/s/AKfycbw4tDiMw1gYLpQLOgpzUlDFJttQUb0QLi2-VA4Q4giAnGGeBESzEOQSE90BItOpAm6r/exec",SUIVI_TOKEN="JEUEBMSCHOOL";
 const CLASSES=["Crèche","Maternelle 1 A","Maternelle 1 B","Maternelle 2 A","Maternelle 2 B","Grande section"];
 let PROFILE=null;try{PROFILE=JSON.parse(localStorage.getItem("colo2_profile")||"null")}catch(e){}
 const SKEY=()=>(SUIVI_URL&&PROFILE)?"colo2_"+PROFILE.nom.toLowerCase()+"|"+PROFILE.classe:"colo2";
