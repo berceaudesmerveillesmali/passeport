@@ -42,7 +42,7 @@ main{max-width:560px;margin:0 auto;padding:12px}
 .pal{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
 .col{width:50px;height:50px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #B9D4DE,0 4px 6px rgba(0,0,0,.2);cursor:pointer;padding:0}
 .col.sel{box-shadow:0 0 0 5px var(--ink),0 4px 6px rgba(0,0,0,.2);transform:scale(1.12)}
-.col.shake{animation:sh .4s}.col.hint{animation:pu .7s infinite}
+.col.shake{animation:sh .4s}.col.hint,.btn.hint{animation:pu .7s infinite}
 @keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
 @keyframes pu{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
 .msg{text-align:center;font-size:21px;font-weight:700;min-height:32px}
@@ -130,7 +130,21 @@ const COLS={rouge:"#E63946",jaune:"#FFD60A",vert:"#38B000",orange:"#FF8C1A",viol
 const COL_EN={rouge:"red",jaune:"yellow",vert:"green",orange:"orange",violet:"purple",bleu:"blue",marron:"brown",gris:"gray",rose:"pink"};
 const PAL=["rouge","jaune","vert","orange","violet","bleu","marron","gris","rose"];
 const AUDIO_OK=true;let CUR=null,ADV=null;function cancelAdv(){clearTimeout(ADV);ADV=null}
-function play(name,vol,onend){try{const a=new Audio("audio/"+name+".mp3");a.volume=vol||1;if(onend)a.onended=onend;const p=a.play();if(p&&p.catch)p.catch(()=>{});return a}catch(e){}}
+// ====== SON : lecteurs réutilisables, "débloqués" par le premier toucher de l'enfant ======
+// (les téléphones bloquent un son lancé tout seul ; un lecteur déjà activé par un toucher peut ensuite parler seul)
+const SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+const POOL=[];for(let i=0;i<6;i++){try{POOL.push(new Audio())}catch(e){}}
+let unlockedAudio=false,poolRR=0,tokN=0;
+function unlockAudio(){if(unlockedAudio)return;unlockedAudio=true;POOL.forEach(a=>{try{a.src=SIL;const p=a.play();if(p&&p.catch)p.catch(()=>{unlockedAudio=false})}catch(e){unlockedAudio=false}})}
+["touchstart","touchend","pointerdown","mousedown","click","keydown"].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}));
+function audioBlocked(){const r=document.getElementById("rep");if(r)r.classList.add("hint")}
+function play(name,vol,onend){try{
+ let a=POOL.find(x=>x.paused||x.ended);if(!a)a=POOL[poolRR++%POOL.length];
+ const tok=++tokN;a._tok=tok;a.onended=null;try{a.pause()}catch(e){}
+ a.src="audio/"+name+".mp3";a.volume=vol||1;
+ a.onended=onend?()=>{if(a._tok!==tok)return;a.onended=null;onend()}:null;
+ const p=a.play();if(p&&p.catch)p.catch(()=>{if(name.indexOf("p_")===0)audioBlocked()});
+ return{pause(){if(a._tok===tok){a.onended=null;try{a.pause()}catch(e){}}}}}catch(e){}}
 function stopAll(){try{if(CUR){CUR.pause();CUR=null}}catch(e){}}
 function sayFR_EN(fr,en){stopAll();CUR=play(fr,1,()=>{CUR=play(en)})}
 function pop(s){const d=document.createElement("div");d.className="pop";d.textContent=s;document.body.appendChild(d);setTimeout(()=>d.remove(),1200)}
