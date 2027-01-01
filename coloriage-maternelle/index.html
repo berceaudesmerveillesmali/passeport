@@ -50,7 +50,17 @@ main{max-width:560px;margin:0 auto;padding:12px}
 @keyframes pp{0%{transform:translate(-50%,-50%) scale(0)}40%{transform:translate(-50%,-50%) scale(1.3)}100%{transform:translate(-50%,-80%) scale(1);opacity:0}}
 .dip{text-align:center;background:linear-gradient(#0FA3B1,#0B7A86);color:#fff;border-radius:24px;padding:18px;margin-bottom:14px}.dip h2{color:#FFE08A;margin:6px 0}
 .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+
+/* Bandeau école toujours visible (logo + nom FR/EN) */
+#stick{position:sticky;top:0;z-index:60;background:#fff;border-bottom:4px solid var(--sun);display:flex;align-items:center;gap:10px;padding:5px 10px;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+#stick img{height:46px;width:auto;display:block;flex:none}
+#stick .nm{line-height:1.15;text-align:left;color:var(--ink)}
+#stick .nm b{display:block;font-size:15px;color:#0B7A86}
+#stick .nm span{display:block;font-size:12px;font-weight:700}
+body.ingame header.brand{display:none}
+@media(max-width:360px){#stick .nm b{font-size:13px}#stick .nm span{font-size:11px}#stick img{height:40px}}
 </style></head><body>
+<div id="stick"><img src="../logo.png" alt="Logo Le Berceau des Merveilles"><div class="nm"><b>Le Berceau des Merveilles</b><span>École franco-américaine · Franco-American School</span></div></div>
 <header class="brand"><div class="logo"><img src="../logo.png" alt="Le Berceau des Merveilles"></div><div class="sch">École franco-américaine<span>Franco-American School</span></div><div style="margin-top:6px">🎮 Jeu éducatif des Merveilles<small>Maternelle · Kindergarten — Educational game</small></div></header>
 <main id="app"></main>
 <footer><a href="../accueil/" style="display:inline-block;margin-bottom:10px;font-size:14px">🏠 Tous les jeux · All games</a><b>Le Berceau des Merveilles</b>École franco-américaine · Franco-American School<div class="adr">📍 Direction générale : ATT-Bougou, vers les 1008 Logements<br>📍 Annexe : Sirakoro Neguetana, rue de la station Petro Or<br>📞 <a href="tel:+22375134715">75 13 47 15</a> · <a href="tel:+22382010633">82 01 06 33</a><br>💬 WhatsApp : <a href="https://wa.me/22351511005">51 51 10 05</a> · <a href="https://wa.me/22382010633">82 01 06 33</a></div></footer>
@@ -161,7 +171,7 @@ const QKEY="colo2_queue";let flushing=false;
 function track(ev){if(!SUIVI_URL||!PROFILE)return;ev.token=SUIVI_TOKEN;ev.prenom=PROFILE.nom;ev.classe=PROFILE.classe;let q=[];try{q=JSON.parse(localStorage.getItem(QKEY)||"[]")}catch(e){}q.push(ev);try{localStorage.setItem(QKEY,JSON.stringify(q.slice(-300)))}catch(e){}flush()}
 async function flush(){if(flushing||!SUIVI_URL)return;flushing=true;try{let q=JSON.parse(localStorage.getItem(QKEY)||"[]");while(q.length){await fetch(SUIVI_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(q[0])});q.shift();localStorage.setItem(QKEY,JSON.stringify(q))}}catch(e){}flushing=false}
 window.addEventListener("online",flush);setTimeout(flush,1500);
-function profil(){stopAll();cancelAdv();
+function profil(){document.body.classList.remove('ingame');stopAll();cancelAdv();
  app.innerHTML='<div class="bar" style="font-size:20px">👋 Bonjour ! / Hello!<br><small style="font-size:14px">Écris ton prénom · Write your first name</small></div>'+
  '<div class="bar" style="text-align:left"><input id="pn" maxlength="20" autocomplete="off" placeholder="Prénom / First name" style="width:100%;font:700 22px Trebuchet MS,Verdana,sans-serif;padding:12px;border:3px solid #D6EEF5;border-radius:16px;margin-bottom:12px;color:#17324D">'+
  '<select id="cl" style="width:100%;font:700 20px Trebuchet MS,Verdana,sans-serif;padding:12px;border:3px solid #D6EEF5;border-radius:16px;color:#17324D;background:#fff"><option value="">Classe / Class</option>'+CLASSES.map(c=>'<option>'+c+'</option>').join("")+'</select>'+
@@ -178,7 +188,7 @@ const nAll=()=>THEMES.reduce((a,t)=>a+nTheme(t),0);
 const TOTAL=THEMES.reduce((a,t)=>a+t.items.length,0);
 const app=document.getElementById("app");
 
-function home(){if(SUIVI_URL&&!PROFILE)return profil();cancelAdv();stopAll();const n=nAll();let h='';
+function home(){document.body.classList.remove('ingame');if(SUIVI_URL&&!PROFILE)return profil();cancelAdv();stopAll();const n=nAll();let h='';
  if(SUIVI_URL&&PROFILE)h+='<div style="text-align:center;margin-bottom:8px;font-size:15px">👤 <b>'+PROFILE.nom.replace(/</g,"&lt;")+'</b> · '+PROFILE.classe+' · <a href="#" onclick="profil();return false" style="color:#0B7A86;font-weight:700">changer / change</a></div>';
  if(n>=TOTAL)h+='<div class="dip"><div style="font-size:60px">🏅</div><h2>Grand artiste !</h2><p>Tu as tout colorié. Bravo !</p></div>';
  h+='<div class="bar">'+n+' ⭐ / '+TOTAL+'<br><small style="font-size:15px">Choisis un thème</small></div><div class="grid">'+
@@ -190,7 +200,7 @@ function home(){if(SUIVI_URL&&!PROFILE)return profil();cancelAdv();stopAll();con
 function chain(names,done){stopAll();let i=0;const step=()=>{if(i>=names.length){if(done)done();return}CUR=play(names[i++],1,step)};step()}
 function nextTheme(ti){for(let d=1;d<=THEMES.length;d++){const j=(ti+d)%THEMES.length;if(nTheme(THEMES[j])<THEMES[j].items.length)return j}return -1}
 function badges(ti){return '<div style="display:flex;gap:10px;justify-content:center;margin:14px 0;flex-wrap:wrap">'+THEMES.map((x,j)=>'<div style="background:#fff;border-radius:18px;padding:8px 12px;font-size:30px;box-shadow:0 2px 6px #0002;'+(j===ti?'outline:4px solid #FFE08A;':'')+'">'+x.e+'<div style="font-size:18px">'+(nTheme(x)>=x.items.length?'✅':'⬜')+'</div></div>').join("")+'</div>'}
-function bravo(ti){cancelAdv();stopAll();const t=THEMES[ti],nx=nextTheme(ti);if(nx<0)return fin();
+function bravo(ti){document.body.classList.remove('ingame');cancelAdv();stopAll();const t=THEMES[ti],nx=nextTheme(ti);if(nx<0)return fin();
  const T=THEMES[nx],k=Math.max(0,T.items.findIndex(x=>!S.done[x.id]));
  app.innerHTML='<div class="dip" style="padding:22px"><div style="font-size:70px">🏅</div><h2>Bravo ! Tu maîtrises<br>'+t.titre.toLowerCase()+' !</h2><p>You master the '+t.id.replace("legumes","vegetables").replace("maison","pets").replace("sauvages","wild animals")+'!</p></div>'+badges(ti)+
  '<div class="bar">Maintenant / Now :<br>'+T.e+' '+T.titre+'</div><div style="text-align:center;margin-top:12px"><button class="btn" onclick="cancelAdv();game('+nx+','+k+')">Continuer ➡ Continue</button></div>';
@@ -198,18 +208,18 @@ function bravo(ti){cancelAdv();stopAll();const t=THEMES[ti],nx=nextTheme(ti);if(
  chain(["mast_"+t.id+"_fr","mast_"+t.id+"_en","go_"+nx_id(T)+"_fr","go_"+nx_id(T)+"_en"],()=>{if(tok!==BT)return;clearTimeout(ADV);ADV=setTimeout(go,900)});
  clearTimeout(ADV);ADV=setTimeout(go,22000)}
 function nx_id(T){return T.id}
-function fin(){cancelAdv();stopAll();
+function fin(){document.body.classList.remove('ingame');cancelAdv();stopAll();
  app.innerHTML='<div class="dip" style="padding:26px"><div style="font-size:90px">🏆</div><h2>Grand artiste !</h2><p>Tu as tout maîtrisé : fruits, légumes, animaux !<br>You mastered everything!</p></div>'+badges(-1)+
  '<div style="text-align:center;margin-top:12px"><button class="btn" onclick="home()">🏠 Rejouer / Play again</button></div>';
  chain(["fanfare","fin_fr","fin_en"]);}
 
-function theme(ti,q){const t=THEMES[ti];cancelAdv();stopAll();if(!q)sayFR_EN("t_"+t.id+"_fr","t_"+t.id+"_en");const n=nTheme(t);let h='<div class="top"><button class="btn sm" onclick="home()">🏠</button><button class="btn sm pk" onclick="sayFR_EN(\'t_'+t.id+'_fr\',\'t_'+t.id+'_en\')">🔊</button></div>';
+function theme(ti,q){document.body.classList.remove('ingame');const t=THEMES[ti];cancelAdv();stopAll();if(!q)sayFR_EN("t_"+t.id+"_fr","t_"+t.id+"_en");const n=nTheme(t);let h='<div class="top"><button class="btn sm" onclick="home()">🏠</button><button class="btn sm pk" onclick="sayFR_EN(\'t_'+t.id+'_fr\',\'t_'+t.id+'_en\')">🔊</button></div>';
  if(n>=t.items.length)h+='<div class="dip"><div style="font-size:50px">🏅</div><h2>Petit artiste !</h2><p>'+t.titre+' : tout colorié !</p></div>';
  h+='<div class="bar">'+t.e+' '+t.titre+'<br><small style="font-size:15px">'+n+'/'+t.items.length+' ⭐ · Touche un dessin</small></div><div class="grid g3">'+
  t.items.map((f,i)=>'<button class="fr'+(S.done[f.id]?' ok':'')+'" onclick="game('+ti+','+i+')"><div class="e">'+f.e+'</div><div class="s">'+(S.done[f.id]?'⭐':'🎨')+'</div></button>').join("")+'</div>';
  app.innerHTML=h}
 
-function game(ti,i){cancelAdv();const t=THEMES[ti],f=t.items[i];let chosen=null,wrong=0,locked=false,drawing=false,last=null,finished=false;const t0=Date.now();
+function game(ti,i){document.body.classList.add('ingame');cancelAdv();const t=THEMES[ti],f=t.items[i];let chosen=null,wrong=0,locked=false,drawing=false,last=null,finished=false;const t0=Date.now();
  app.innerHTML='<div class="top"><button class="btn sm" onclick="theme('+ti+')">⬅</button><button class="btn sm pk" id="rep">🔊 Écouter</button></div><div class="bar" id="bar">Colorie '+f.fr+' 🎨<br><small style="font-size:14px;opacity:.7">'+t.e+' '+(i+1)+' / '+t.items.length+'</small></div><div class="stage"><canvas id="paint" width="600" height="600"></canvas><canvas id="lines" width="600" height="600"></canvas></div><div class="pal" id="pal"></div><div class="msg" id="m"></div><div class="row" id="nx"></div>';
  const P=document.getElementById("paint"),L=document.getElementById("lines"),pc=P.getContext("2d"),lc=L.getContext("2d");
  const parts=f.parts();
