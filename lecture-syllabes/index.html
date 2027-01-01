@@ -105,12 +105,12 @@ body.ingame header.brand{display:none}
 <div id="stick"><img src="../logo.png" alt="Logo Le Berceau des Merveilles"><div class="nm"><b>Le Berceau des Merveilles</b><span>École franco-américaine · Franco-American School</span></div></div>
 <header class="brand"><div class="logo"><img src="../logo.png" alt="Le Berceau des Merveilles"></div><div class="sch">École franco-américaine<span>Franco-American School</span></div><div style="margin-top:6px">🔤 Écoute et touche la syllabe<small>Lecture · Reading — Syllable game</small></div></header>
 <main id="app"></main>
-<footer><div style="font-size:12px;opacity:.7;margin-bottom:6px">version 3</div><a href="../accueil/" style="display:inline-block;margin-bottom:10px;font-size:14px">🏠 Tous les jeux · All games</a><b>Le Berceau des Merveilles</b>École franco-américaine · Franco-American School<div class="adr">📍 Direction générale : ATT-Bougou, vers les 1008 Logements<br>📍 Annexe : Sirakoro Neguetana, rue de la station Petro Or<br>📞 <a href="tel:+22375134715">75 13 47 15</a> · <a href="tel:+22382010633">82 01 06 33</a><br>💬 WhatsApp : <a href="https://wa.me/22351511005">51 51 10 05</a> · <a href="https://wa.me/22382010633">82 01 06 33</a></div></footer>
+<footer><div style="font-size:12px;opacity:.7;margin-bottom:6px">version 4</div><a href="../accueil/" style="display:inline-block;margin-bottom:10px;font-size:14px">🏠 Tous les jeux · All games</a><b>Le Berceau des Merveilles</b>École franco-américaine · Franco-American School<div class="adr">📍 Direction générale : ATT-Bougou, vers les 1008 Logements<br>📍 Annexe : Sirakoro Neguetana, rue de la station Petro Or<br>📞 <a href="tel:+22375134715">75 13 47 15</a> · <a href="tel:+22382010633">82 01 06 33</a><br>💬 WhatsApp : <a href="https://wa.me/22351511005">51 51 10 05</a> · <a href="https://wa.me/22382010633">82 01 06 33</a></div></footer>
 <script>
-const APP_V=3;
+const APP_V=4;
 (function(){try{const u=new URL(location.href);if(Number(u.searchParams.get("v"))>=APP_V&&u.searchParams.get("nc"))return;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.v>APP_V){u.searchParams.set("v",j.v);u.searchParams.set("nc",Date.now());location.replace(u.toString())}}).catch(()=>{})}catch(e){}})();
-const LEVELS=[["Les voyelles", [["a", "avion", "✈️"], ["i", "île", "🏝️"], ["o", "orange", "🍊"], ["u", "usine", "🏭"], ["é", "école", "🏫"], ["ou", "ours", "🐻"]]], ["M", [["ma", "maman", "👩"], ["mi", "micro", "🎤"], ["mo", "moto", "🏍️"], ["mu", "mur", "🧱"], ["mé", "médecin", "🧑‍⚕️"]]], ["L", [["la", "lapin", "🐰"], ["li", "lit", "🛏️"], ["lo", "locomotive", "🚂"], ["lu", "lune", "🌙"], ["lé", "légume", "🥕"]]], ["R", [["ra", "radio", "📻"], ["ri", "riz", "🍚"], ["ro", "robe", "👗"], ["ru", "rue", "🛣️"], ["ré", "réveil", "⏰"]]], ["P", [["pa", "papa", "👨"], ["pi", "piment", "🌶️"], ["po", "pomme", "🍎"], ["pu", "purée", "🥔"], ["pé", "pétale", "🌸"]]], ["T", [["ta", "tasse", "☕"], ["ti", "tigre", "🐯"], ["to", "tomate", "🍅"], ["tu", "tulipe", "🌷"], ["té", "téléphone", "📞"]]], ["D", [["da", "datte", "🌴"], ["di", "dinde", "🦃"], ["do", "docteur", "🩺"], ["du", "dune", "🏜️"], ["dé", "désert", "🌵"]]], ["B", [["ba", "banane", "🍌"], ["bi", "bicyclette", "🚲"], ["bo", "bol", "🥣"], ["bu", "bus", "🚌"], ["bé", "bébé", "👶"]]], ["N", [["na", "nage", "🏊"], ["ni", "nid", "🪺"], ["no", "nord", "🧭"], ["nu", "nuage", "☁️"], ["né", "nénuphar", "🪷"]]], ["F", [["fa", "famille", "👪"], ["fi", "fille", "👧"], ["fo", "forêt", "🌳"], ["fu", "fumée", "💨"], ["fé", "fée", "🧚"]]], ["S", [["sa", "sac", "🎒"], ["si", "sirop", "🍯"], ["so", "soleil", "☀️"], ["su", "sucre", "🍬"], ["sé", "séchoir", "🧺"]]], ["V", [["va", "vache", "🐄"], ["vi", "vis", "🔩"], ["vo", "volcan", "🌋"], ["vu", "vue", "👀"], ["vé", "vélo", "🚴"]]], ["CH", [["cha", "chat", "🐱"], ["chi", "chiffre", "🔢"], ["cho", "chocolat", "🍫"], ["chu", "chuchoter", "🤫"], ["ché", "chéri", "❤️"]]], ["C K", [["ca", "camion", "🚚"], ["co", "coq", "🐓"], ["cu", "cube", "🧊"], ["ki", "kiwi", "🥝"], ["ko", "koala", "🐨"]]], ["G", [["ga", "gâteau", "🎂"], ["go", "gomme", "🧽"], ["gui", "guitare", "🎸"], ["gué", "guépard", "🐆"]]], ["J", [["ja", "jardin", "🌳"], ["jo", "joli", "🌺"], ["ju", "jupe", "👗"], ["jou", "jouet", "🧸"]]]];
+const LEVELS=[["Les voyelles", [["a", "avion", "✈️"], ["i", "île", "🏝️"], ["o", "orange", "🍊"], ["u", "usine", "🏭"], ["ou", "ours", "🐻"]]], ["Les e", [["e", "cheval", "🐴"], ["é", "école", "🏫"], ["è", "mère", "👩"], ["ê", "tête", "🙂"]]], ["M", [["ma", "maman", "👩"], ["mi", "micro", "🎤"], ["mo", "moto", "🏍️"], ["mu", "mur", "🧱"], ["mé", "médecin", "🧑‍⚕️"]]], ["L", [["la", "lapin", "🐰"], ["li", "lit", "🛏️"], ["lo", "locomotive", "🚂"], ["lu", "lune", "🌙"], ["lé", "légume", "🥕"]]], ["R", [["ra", "radio", "📻"], ["ri", "riz", "🍚"], ["ro", "robe", "👗"], ["ru", "rue", "🛣️"], ["ré", "réveil", "⏰"]]], ["P", [["pa", "papa", "👨"], ["pi", "piment", "🌶️"], ["po", "pomme", "🍎"], ["pu", "purée", "🥔"], ["pé", "pétale", "🌸"]]], ["T", [["ta", "tasse", "☕"], ["ti", "tigre", "🐯"], ["to", "tomate", "🍅"], ["tu", "tulipe", "🌷"], ["té", "téléphone", "📞"]]], ["D", [["da", "datte", "🌴"], ["di", "dinde", "🦃"], ["do", "docteur", "🩺"], ["du", "dune", "🏜️"], ["dé", "désert", "🌵"]]], ["B", [["ba", "banane", "🍌"], ["bi", "bicyclette", "🚲"], ["bo", "bol", "🥣"], ["bu", "bus", "🚌"], ["bé", "bébé", "👶"]]], ["N", [["na", "nage", "🏊"], ["ni", "nid", "🪺"], ["no", "nord", "🧭"], ["nu", "nuage", "☁️"], ["né", "nénuphar", "🪷"]]], ["F", [["fa", "famille", "👪"], ["fi", "fille", "👧"], ["fo", "forêt", "🌳"], ["fu", "fumée", "💨"], ["fé", "fée", "🧚"]]], ["S", [["sa", "sac", "🎒"], ["si", "sirop", "🍯"], ["so", "soleil", "☀️"], ["su", "sucre", "🍬"], ["sé", "séchoir", "🧺"]]], ["V", [["va", "vache", "🐄"], ["vi", "vis", "🔩"], ["vo", "volcan", "🌋"], ["vu", "vue", "👀"], ["vé", "vélo", "🚴"]]], ["CH", [["cha", "chat", "🐱"], ["chi", "chiffre", "🔢"], ["cho", "chocolat", "🍫"], ["chu", "chuchoter", "🤫"], ["ché", "chéri", "❤️"]]], ["C K", [["ca", "camion", "🚚"], ["co", "coq", "🐓"], ["cu", "cube", "🧊"], ["ki", "kiwi", "🥝"], ["ko", "koala", "🐨"]]], ["G", [["ga", "gâteau", "🎂"], ["go", "gomme", "🧽"], ["gui", "guitare", "🎸"], ["gué", "guépard", "🐆"]]], ["J", [["ja", "jardin", "🌳"], ["jo", "joli", "🌺"], ["ju", "jupe", "👗"], ["jou", "jouet", "🧸"]]]];
 const SCHOOL=1;
 const AUDIO_OK=true;let CUR=null,ADV=null;let BT=0;function cancelAdv(){clearTimeout(ADV);ADV=null;BT++}
 // ====== SON : lecteurs réutilisables, "débloqués" par le premier toucher de l'enfant ======
@@ -162,7 +162,7 @@ function save(){try{localStorage.setItem(SKEY(),JSON.stringify(S))}catch(e){}}
 
 // ====== ÉCOUTE ET TOUCHE LA SYLLABE ======
 const app=document.getElementById("app");
-const sid=t=>t.replace(/é/g,"e2");
+const sid=t=>t.replace(/é/g,"e2").replace(/è/g,"e3").replace(/ê/g,"e4");
 const NL=LEVELS.length;
 function chain(names,fin){stopAll();let i=0;const step=()=>{if(i>=names.length){if(fin)fin();return}CUR=play(names[i++],1,step)};step()}
 let Q=null,TK=0;              // TK : jeton pour annuler les minuteries en attente
@@ -171,7 +171,7 @@ function cancel(){TK++;stopAll();cancelAdv()}
 function setTop(g){document.body.classList.toggle('ingame',!!g)}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/</g,"&lt;");
-function cs(t){const m=t.match(/(ou|[aeiouyé])$/),v=m?m[1]:"",c=t.slice(0,t.length-v.length);return(c?'<span class="c">'+c+'</span>':'')+'<span class="v">'+v+'</span>'}
+function cs(t){const m=t.match(/(ou|[aeiouyéèê])$/),v=m?m[1]:"",c=t.slice(0,t.length-v.length);return(c?'<span class="c">'+c+'</span>':'')+'<span class="v">'+v+'</span>'}
 const lvOK=i=>i===0||!!(S.lv[i-1]&&S.lv[i-1].done);
 const nStars=()=>Object.values(S.lv).reduce((a,l)=>a+(l.stars||0),0);
 const nDone=()=>Object.values(S.lv).filter(l=>l.done).length;
@@ -196,7 +196,7 @@ function resetAll(){if(!confirm("Effacer tous les niveaux et toutes les étoiles
 function discover(n){cancel();setTop(0);const l=LEVELS[n];
  app.innerHTML='<div class="bar"><b>Niveau '+(n+1)+' · '+esc(l[0])+'</b><br><small style="font-size:15px">Touche chaque carte pour écouter · Tap each card to listen</small></div>'+
   '<div class="grid">'+l[1].map(x=>'<button class="dc" id="d_'+sid(x[0])+'" onclick="hear(\''+x[0]+'\')"><div class="sy">'+cs(x[0])+'</div><div class="em">'+x[2]+'</div><div class="wd">'+esc(x[1])+'</div></button>').join("")+'</div>'+
-  '<div class="row"><button class="btn pk big" onclick="startLevel('+n+')">▶ Jouer · Play</button></div><div class="row"><a href="#" onclick="home();return false" style="color:#0B7A86;font-weight:700">⬅ Tous les niveaux · All levels</a></div>';
+  (l[1].some(x=>x[0]==="è")?'<div class="msg" style="font-size:16px;margin-top:10px">è et ê font le même son · è and ê sound the same</div>':'')+'<div class="row"><button class="btn pk big" onclick="startLevel('+n+')">▶ Jouer · Play</button></div><div class="row"><a href="#" onclick="home();return false" style="color:#0B7A86;font-weight:700">⬅ Tous les niveaux · All levels</a></div>';
  window.scrollTo(0,0);
  later(300,()=>{stopAll();chain(["lv_"+(n+1)+"_fr","disc_fr","disc_en"])})}
 function hear(s){unlockAudio();stopAll();TK++;document.querySelectorAll(".dc").forEach(e=>e.classList.remove("play"));const e=document.getElementById("d_"+sid(s));if(e)e.classList.add("play");CUR=play("w_"+sid(s),1,()=>{if(e)e.classList.remove("play")})}
@@ -211,10 +211,11 @@ function buildQueue(n){
  rev.forEach((s,i)=>base.splice(Math.min(base.length,3+i*4),0,s));
  return base}
 const FAM=[["b","d","p"],["m","n"],["f","v"],["c","k","g"],["t","d"]];
-const consOf=t=>{const m=t.match(/(ou|[aeiouyé])$/);return m?t.slice(0,t.length-m[1].length):""};
-const vowOf=t=>{const m=t.match(/(ou|[aeiouyé])$/);return m?m[1]:t};
+const consOf=t=>{const m=t.match(/(ou|[aeiouyéèê])$/);return m?t.slice(0,t.length-m[1].length):""};
+const vowOf=t=>{const m=t.match(/(ou|[aeiouyéèê])$/);return m?m[1]:t};
+const EQ={"è":"ê","ê":"è"};   // è et ê ont exactement le même son : jamais ensemble dans une question
 function distract(n,t){
- let pool=[];for(let i=0;i<=n;i++)LEVELS[i][1].forEach(x=>{if(x[0]!==t)pool.push(x[0])});
+ let pool=[];for(let i=0;i<=n;i++)LEVELS[i][1].forEach(x=>{if(x[0]!==t&&x[0]!==EQ[t])pool.push(x[0])});
  const ct=consOf(t),vt=vowOf(t);
  const sc=s=>{const c=consOf(s),v=vowOf(s);let p=0;if(c===ct&&c)p+=2;if(v===vt)p+=2;
   if(v===vt&&c&&ct&&FAM.some(f=>f.includes(c[0])&&f.includes(ct[0])))p+=3;return p+Math.random()*1.6};
