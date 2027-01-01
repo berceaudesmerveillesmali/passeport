@@ -158,15 +158,17 @@ function fin(){cancelAdv();stopAll();stopLoop();setTop(0);
  chain(["fanfare","fin_fr","fin_en"])}
 
 function round(gi,li,replay){cancelAdv();stopAll();stopLoop();setTop(1);
- const L=GROUPS[gi][li],l=L.toLowerCase();
+ const L=GROUPS[gi][li],l=L.toLowerCase();const idx=L.charCodeAt(0)-65;
  const pool=GROUPS[gi].split("").concat(gi>0?GROUPS[gi-1].split(""):[]).filter(c=>c!==L);
  app.innerHTML='<div class="top"><button class="btn sm" onclick="home()">🏠</button><button class="btn sm pk" id="rep">🔊 Écouter</button></div>'+
- '<div class="bar" style="padding:8px"><div class="tgt"><div><small>Attrape · Catch</small></div><span>'+L+'</span><span>'+l+'</span></div><div class="dots" id="dots"></div></div>'+
- '<div class="rain" id="rain"><div class="gr"></div></div><div class="msg" id="m" style="margin-top:8px">Touche vite ! · Tap fast! 👆</div>';
+ '<div class="bar" style="padding:8px"><div class="tgt"><div><small>Attrape · Catch</small></div><span>'+L+'</span><span>'+l+'</span></div><div class="dots" id="dots"></div><div style="font-size:14px;font-weight:700;color:#17324D">Vitesse · Speed '+'⚡'.repeat(1+Math.floor(idx/5))+'</div></div>'+
+ '<div class="rain" id="rain"><div class="gr"></div></div><div class="msg" id="m" style="margin-top:8px">'+(idx===0?"Touche vite ! · Tap fast! 👆":"Encore plus vite ! ⚡ Even faster!")+'</div>';
  const rain=document.getElementById("rain"),msg=document.getElementById("m");
- G={gi,li,L,l,tiles:[],catches:0,wrong:0,miss:0,f:1,spawn:0,last:Date.now(),t0:Date.now(),lock:false,n:0};
+ const spd=1+idx*0.05;
+ G={gi,li,L,l,spd,tiles:[],catches:0,wrong:0,miss:0,f:1,spawn:0,last:Date.now(),t0:Date.now(),lock:false,n:0};
  const say=()=>sayFR_EN("l_"+l+"_fr","l_"+l+"_en");
  document.getElementById("rep").onclick=say;setTimeout(()=>{if(G&&G.L===L)say()},350);
+ if(idx>0&&idx%5===0)setTimeout(()=>{if(G&&G.L===L)play("faster_fr",.9)},3200);
  const dots=()=>{document.getElementById("dots").textContent="⭐".repeat(G.catches)+"☆".repeat(Math.max(0,NEED-G.catches))};dots();
  function W(){return rain.clientWidth}function H(){return rain.clientHeight-22}
  function mk(isT){const T=Math.round(Math.min(78,Math.max(58,W()/6.2)));
@@ -192,11 +194,11 @@ function round(gi,li,replay){cancelAdv();stopAll();stopLoop();setTop(1);
   else ADV=setTimeout(()=>replay?home():bravo(gi),big?6500:3000)}
  function tick(){if(!G)return;const now=Date.now(),dt=Math.min(.1,(now-G.last)/1000);G.last=now;if(document.hidden)return;
   if(!G.lock){G.spawn-=dt;
-   if(G.spawn<=0){const has=G.tiles.some(t=>!t.dead&&t.tgt&&t.y<H()*.6);mk(!has||Math.random()<.35);G.spawn=1.15/G.f+Math.random()*.35}}
-  const v=(H()/7.6)*G.f;
+   if(G.spawn<=0){const has=G.tiles.some(t=>!t.dead&&t.tgt&&t.y<H()*.6);mk(!has||Math.random()<.35);G.spawn=(1.15+Math.random()*.35)/(G.spd*G.f)}}
+  const v=(H()/7.6)*G.spd*G.f;
   for(const t of G.tiles){if(t.dead){continue}t.y+=v*dt;t.x=Math.max(8,Math.min(t.x,W()-t.T-10));
    if(t.y+t.T>=H()){t.dead=true;t.el.classList.add("miss");
-    if(t.tgt&&!G.lock){G.miss++;G.f=Math.max(.6,G.f-.12);msg.textContent="Presque ! Regarde bien 👀 Almost!";G.spawn=Math.min(G.spawn,.3)}}
+    if(t.tgt&&!G.lock){G.miss++;G.f=Math.max(.85,G.f-.04);msg.textContent="Presque ! Regarde bien 👀 Almost!";G.spawn=Math.min(G.spawn,.3)}}
    t.el.style.transform="translate("+t.x+"px,"+t.y+"px)"}
   G.tiles=G.tiles.filter(t=>{if(t.dead&&(now-(t.tt=t.tt||now))>900){t.el.remove();return false}return true})}
  LOOP=setInterval(tick,33)}
