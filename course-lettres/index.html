@@ -92,14 +92,14 @@ body.ingame header.brand{display:none}
 .cars{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0}.carb{font-size:34px;background:#fff;border:4px solid #D6EEF5;border-radius:16px;padding:4px 10px;cursor:pointer}.carb.on{border-color:#FFB703;background:#FFF7D6}
 .lv{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:120px}.lv .t{font:900 30px "Trebuchet MS",Verdana,sans-serif;color:#0B7A86}.lv.ok{background:#E6FAD9;border-color:#5CC44B}
 .chips{display:flex;gap:6px;justify-content:center;margin-top:4px}.chip{background:#EAF8FF;border:3px solid #BFE3F2;border-radius:12px;padding:3px 9px;font-weight:900;font-size:20px}.st{margin-top:4px;font-size:18px}
-.mast{text-align:center;background:linear-gradient(#0FA3B1,#0B7A86);border-radius:26px;padding:18px 10px;color:#fff}.mast h2{color:#FFE08A;margin:4px 0 10px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.facts div{background:#fff;border:3px solid #D6EEF5;border-radius:16px;padding:8px;text-align:center;font-size:15px;font-weight:700}.facts b{display:block;font:900 26px Trebuchet MS,Verdana,sans-serif;color:#0B7A86}.trend{border-radius:18px;padding:12px;text-align:center;font-weight:800;font-size:17px;margin:8px 0}.hist{background:#fff;border:3px solid #D6EEF5;border-radius:18px;padding:10px;text-align:center;margin:8px 0}.nt{font-size:14px;font-weight:800;margin-top:2px;color:#17324D}.mast{text-align:center;background:linear-gradient(#0FA3B1,#0B7A86);border-radius:26px;padding:18px 10px;color:#fff}.mast h2{color:#FFE08A;margin:4px 0 10px}
 </style></head><body>
 <div id="stick"><img src="../logo.png" alt="Logo Le Berceau des Merveilles"><div class="nm"><b>Le Berceau des Merveilles</b><span>École franco-américaine · Franco-American School</span></div></div>
 <header class="brand"><div class="logo"><img src="../logo.png" alt="Le Berceau des Merveilles"></div><div class="sch">École franco-américaine<span>Franco-American School</span></div><div style="margin-top:6px">🏎️ La course des lettres<small>Maternelle · Kindergarten — Alphabet race</small></div></header>
 <main id="app"></main>
-<footer><div style="font-size:12px;opacity:.7;margin-bottom:6px">version 1</div><a href="../accueil/" style="display:inline-block;margin-bottom:10px;font-size:14px">🏠 Tous les jeux · All games</a><b>Le Berceau des Merveilles</b>École franco-américaine · Franco-American School<div class="adr">📍 Direction générale : ATT-Bougou, vers les 1008 Logements<br>📍 Annexe : Sirakoro Neguetana, rue de la station Petro Or<br>📞 <a href="tel:+22375134715">75 13 47 15</a> · <a href="tel:+22382010633">82 01 06 33</a><br>💬 WhatsApp : <a href="https://wa.me/22351511005">51 51 10 05</a> · <a href="https://wa.me/22382010633">82 01 06 33</a></div></footer>
+<footer><div style="font-size:12px;opacity:.7;margin-bottom:6px">version 2</div><a href="../accueil/" style="display:inline-block;margin-bottom:10px;font-size:14px">🏠 Tous les jeux · All games</a><b>Le Berceau des Merveilles</b>École franco-américaine · Franco-American School<div class="adr">📍 Direction générale : ATT-Bougou, vers les 1008 Logements<br>📍 Annexe : Sirakoro Neguetana, rue de la station Petro Or<br>📞 <a href="tel:+22375134715">75 13 47 15</a> · <a href="tel:+22382010633">82 01 06 33</a><br>💬 WhatsApp : <a href="https://wa.me/22351511005">51 51 10 05</a> · <a href="https://wa.me/22382010633">82 01 06 33</a></div></footer>
 <script>
-const APP_V=1;
+const APP_V=2;
 (function(){try{const u=new URL(location.href);if(Number(u.searchParams.get("v"))>=APP_V&&u.searchParams.get("nc"))return;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.v>APP_V){u.searchParams.set("v",j.v);u.searchParams.set("nc",Date.now());location.replace(u.toString())}}).catch(()=>{})}catch(e){}})();
 const SCHOOL=1;let ASKED=false;
@@ -169,7 +169,8 @@ function home(){stopRun();cancelAdv();stopAll();setTop(0);if(SUIVI_URL&&(!PROFIL
  if(SUIVI_URL&&PROFILE)h+='<div style="text-align:center;margin-bottom:8px;font-size:15px">👤 <b>'+esc(PROFILE.nom)+'</b> · '+PROFILE.classe+' · <a href="#" onclick="profil();return false" style="color:#0B7A86;font-weight:700">autre enfant · another child</a></div>';
  h+='<div class="bar">'+totalStars()+' ⭐ / '+(GROUPS.length*3)+'<br><small style="font-size:15px">Choisis ta voiture et un niveau · Pick your car and a level</small></div>';
  h+='<div class="cars">'+CARS.map(c=>'<button class="carb'+(c===carEmoji()?' on':'')+'" onclick="setCar(\''+c+'\')">'+c+'</button>').join("")+'</div>';
- h+='<div class="grid">'+GROUPS.map((g,i)=>{const l=S.lv[i];return '<button class="fr lv'+(l&&l.done?' ok':'')+'" onclick="startLevel('+i+')"><div class="t">'+g[0]+' – '+g[g.length-1]+'</div><div class="chips">'+g.split("").map(c=>'<span class="chip">'+c+'</span>').join("")+'</div><div class="st">'+starsTxt(l&&l.done?l.stars:0)+'</div></button>'}).join("")+'</div>';
+ h+='<div class="grid">'+GROUPS.map((g,i)=>{const l=S.lv[i];return '<button class="fr lv'+(l&&l.done?' ok':'')+'" onclick="startLevel('+i+')"><div class="t">'+g[0]+' – '+g[g.length-1]+'</div><div class="chips">'+g.split("").map(c=>'<span class="chip">'+c+'</span>').join("")+'</div><div class="st">'+starsTxt(l&&l.done?l.stars:0)+'</div><div class="nt">'+(l&&l.hist&&l.hist.length?'Dernière note '+lastNote(l)+'/20 '+trendOf(l):'pas encore joué')+'</div></button>'}).join("")+'</div>';
+ h+='<div class="row"><button class="btn pk" onclick="progres()">📈 Mes progrès · My progress</button></div>';
  h+='<div class="row"><button class="btn sm" onclick="testSon()">🔈 Test du son</button> <button class="btn sm" style="background:#eee;box-shadow:0 5px 0 #bbb" onclick="resetAll()">↺ Recommencer</button></div>';
  app.innerHTML=h}
 function setCar(c){S.car=c;save();home()}
@@ -183,7 +184,7 @@ function startLevel(gi){stopRun();cancelAdv();stopAll();unlockAudio();setTop(1);
  '<div class="ctl"><button id="bl" aria-label="gauche">◀</button><button id="br" aria-label="droite">▶</button></div>'+
  '<div class="row"><a href="#" onclick="home();return false" style="color:#0B7A86;font-weight:700">⬅ Retour · Back</a></div>';
  const road=document.getElementById("road"),car=document.getElementById("car");
- RUN={gi,letters,idx:0,caught:0,err:0,miss:0,rows:[],lane:1,t0:0,next:0,last:0,run:false,lastOops:0,ci:0,road,car,th:0};
+ RUN={gi,letters,idx:0,caught:0,err:0,miss:0,rows:[],lane:1,t0:0,next:0,last:0,run:false,lastOops:0,ci:0,road,car,th:0,act:0,good:0,missTot:0};
  RUN.dims=()=>{RUN.W=road.clientWidth;RUN.H=road.clientHeight;RUN.lw=RUN.W/3;RUN.th=Math.round(Math.min(84,RUN.lw*.82));RUN.carTop=RUN.H-RUN.th*1.5-8};
  RUN.dims();place();prog();
  const mv=d=>{unlockAudio();if(!RUN)return;RUN.lane=Math.max(0,Math.min(2,RUN.lane+d));place()};
@@ -208,7 +209,7 @@ function spawn(){const T=target(),P=pool().filter(c=>c!==T),lt=Math.floor(Math.r
  RUN.rows.push(row)}
 function clearRows(){RUN.rows.forEach(r=>r.tiles.forEach(t=>t.el.remove()));RUN.rows=[]}
 function loop(now){if(!RUN){return}
- const dt=Math.min(.08,(now-RUN.last)/1000);RUN.last=now;
+ const dt=Math.min(.08,(now-RUN.last)/1000);RUN.last=now;if(RUN.run&&!document.hidden)RUN.act+=dt;
  if(!document.hidden&&RUN.run){
   const sp=Math.max(120,RUN.H*.3);
   RUN.rows.forEach(r=>{r.y+=sp*dt;r.tiles.forEach(t=>{t.el.style.transform="translateY("+r.y+"px)"});
@@ -218,22 +219,43 @@ function loop(now){if(!RUN){return}
   if(RUN&&RUN.run&&now>=RUN.next){spawn();RUN.next=now+Math.max(1900,RUN.H*1000/sp*.62)}}
  if(RUN)RAF=requestAnimationFrame(loop)}
 function resolve(r){if(!RUN)return;const t=r.tiles.find(x=>x.lane===RUN.lane);
- if(!t){if(r.tiles.some(x=>x.isT)){RUN.miss++;if(RUN.miss===2){chain(["glow_fr"])}}return}
+ if(!t){if(r.tiles.some(x=>x.isT)){RUN.miss++;RUN.missTot++;if(RUN.miss===2){chain(["glow_fr"])}}return}
  if(t.isT)return hitGood(t);
  RUN.err++;t.el.classList.add("bad");playFx("boum",.6);RUN.car.classList.remove("shk");void RUN.car.offsetWidth;RUN.car.classList.add("shk");
  const n=Date.now();if(n-RUN.lastOops>4000){RUN.lastOops=n;chain(["oops_fr"])}}
-function hitGood(t){RUN.miss=0;t.el.classList.add("gone");playFx("ding",.8);pop("⭐");RUN.caught++;
+function hitGood(t){RUN.miss=0;RUN.good++;t.el.classList.add("gone");playFx("ding",.8);pop("⭐");RUN.caught++;
  if(RUN.caught>=NEED){RUN.caught=0;RUN.idx++;if(RUN.idx>=RUN.letters.length)return finishLevel();
   RUN.run=false;clearRows();prog();const me=RUN;stopAll();chain(["felic_fr"],()=>{if(RUN!==me)return;RUN.run=true;RUN.next=performance.now()+600;newTarget()})}}
-function finishLevel(){const gi=RUN.gi,err=RUN.err,secs=Math.round((Date.now()-RUN.t0)/1000);RUN.run=false;stopRun();stopAll();
- const st=err<=2?3:(err<=5?2:1),prev=S.lv[gi],first=!(prev&&prev.done),better=prev&&st>(prev.stars||0);
- S.lv[gi]={done:1,stars:Math.max(st,prev?prev.stars||0:0),err,sec:secs};save();
- if(first||better)track({jeu:"Course des lettres",theme:"Niveau "+GROUPS[gi][0]+"-"+GROUPS[gi].slice(-1),dessin:GROUPS[gi],erreurs:err,sorties:0,duree_s:secs,etoiles_total:totalStars()});
+const fmtT=n=>n<60?n+" s":Math.floor(n/60)+" min "+(n%60)+" s";
+function calcNote(err,miss,act){const tp=Math.min(6,Math.max(0,(act-45)/10));return Math.max(0,Math.round(20-1.5*err-0.5*miss-tp))}
+const starsOf=n=>n>=16?3:(n>=11?2:1);
+function lastNote(l){return l&&l.hist&&l.hist.length?l.hist[l.hist.length-1].note:null}
+function trendOf(l){if(!l||!l.hist||l.hist.length<2)return"";const a=l.hist[l.hist.length-1].note,b=l.hist[l.hist.length-2].note;return a>b?"↗":(a<b?"↘":"→")}
+function finishLevel(){const gi=RUN.gi,err=RUN.err,miss=RUN.missTot,good=RUN.good,act=Math.round(RUN.act),secs=Math.max(1,act);RUN.run=false;stopRun();stopAll();
+ const note=calcNote(err,miss,act),st=starsOf(note),prev=S.lv[gi]||{},h=(prev.hist||[]).slice(-9),before=h.length?h[h.length-1].note:null;
+ h.push({note,err,miss,good,sec:secs,d:Date.now()});
+ const best=Math.max(note,prev.best||0);
+ S.lv[gi]={done:1,stars:Math.max(st,prev.stars||0),err,sec:secs,hist:h,best};save();
+ track({jeu:"Course des lettres",theme:"Niveau "+GROUPS[gi][0]+"-"+GROUPS[gi].slice(-1),dessin:GROUPS[gi]+" · note "+note+"/20 · "+good+" lettres · "+miss+" ratées",erreurs:err,sorties:0,duree_s:secs,etoiles_total:totalStars()});
  setTop(0);const nx=gi+1<GROUPS.length?gi+1:-1;
- app.innerHTML='<div class="mast"><div style="font-size:54px">🏁</div><h2>Bravo !</h2><div style="font-size:34px">'+starsTxt(st)+'</div><div style="font-size:18px;font-weight:800">Niveau '+GROUPS[gi][0]+' – '+GROUPS[gi].slice(-1)+'</div></div>'+
+ let tr,trc,clip;
+ if(before===null){tr="🌟 Premier essai ! Essaie de faire mieux · First try! Try to do better";trc="#E0F4F7";clip="first"}
+ else if(note>before){tr="⬆️ Tu progresses ! +"+(note-before)+" point"+(note-before>1?"s":"")+" depuis la dernière fois · You improved!";trc="#E6FAD9";clip="up"}
+ else if(note<before){tr="⬇️ "+(note-before)+" point"+(before-note>1?"s":"")+" : ce n'est pas grave, essaie encore ! · Try again, you can do better!";trc="#FFE8D6";clip="down"}
+ else{tr="➡️ C'est stable. Continue ! · Steady, keep going!";trc="#FFF7D6";clip="same"}
+ const bars=h.slice(-5).map(x=>'<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:90px"><div style="font:800 14px Trebuchet MS,Verdana,sans-serif">'+x.note+'</div><div style="width:28px;height:'+Math.max(4,Math.round(x.note/20*60))+'px;background:#0FA3B1;border-radius:6px 6px 0 0"></div></div>').join("");
+ app.innerHTML='<div class="mast"><div style="font-size:46px">🏁</div><h2>Niveau '+GROUPS[gi][0]+' – '+GROUPS[gi].slice(-1)+' terminé !</h2><div style="font:900 64px Trebuchet MS,Verdana,sans-serif;line-height:1.1">'+note+'<span style="font-size:30px"> / 20</span></div><div style="font-size:34px">'+starsTxt(st)+'</div></div>'+
+ '<div class="facts"><div>🔤 Lettres attrapées<b>'+good+'</b></div><div>❌ Erreurs<b>'+err+'</b></div><div>🎯 Ratées<b>'+miss+'</b></div><div>⏱️ Temps<b>'+fmtT(secs)+'</b></div></div>'+
+ '<div class="trend" style="background:'+trc+'">'+tr+'</div>'+
+ (h.length>1?'<div class="hist"><div style="font-weight:800;margin-bottom:4px">Tes dernières notes · Your latest scores</div><div style="display:flex;gap:14px;justify-content:center;align-items:flex-end">'+bars+'</div></div>':'')+
  (nx>=0?'<div class="row"><button class="btn pk big" onclick="startLevel('+nx+')">▶ Niveau suivant · Next level</button></div>':'')+
- '<div class="row"><button class="btn big" onclick="startLevel('+gi+')">🔁 Rejouer · Play again</button></div><div class="row"><button class="btn big" onclick="home()">🏠 Les niveaux · Levels</button></div>';
- window.scrollTo(0,0);playFx("fanfare",.7);setTimeout(()=>playFx("applause",.55),250);setTimeout(()=>{stopAll();chain(["lv_fr","lv_en"])},1400)}
+ '<div class="row"><button class="btn big" onclick="startLevel('+gi+')">🔁 Rejouer pour faire mieux · Play again</button></div><div class="row"><button class="btn big" onclick="home()">🏠 Les niveaux · Levels</button></div>';
+ window.scrollTo(0,0);playFx("fanfare",.7);setTimeout(()=>playFx("applause",.55),250);
+ setTimeout(()=>{stopAll();chain(["lv_fr","note_fr","z_"+note+"_fr","on20_fr",clip+"_fr","note_en","z_"+note+"_en","on20_en",clip+"_en"])},1400)}
+function progres(){stopRun();stopAll();setTop(0);let h='<div class="bar">📈 Mes progrès<br><small style="font-size:15px">My progress</small></div>';
+ GROUPS.forEach((g,i)=>{const l=S.lv[i],hist=l&&l.hist||[];h+='<div class="hist" style="margin:8px 0;text-align:left"><b>'+g[0]+' – '+g.slice(-1)+'</b> '+(hist.length?'<span style="font-size:22px">'+trendOf(l)+'</span> · meilleure note '+l.best+'/20 · '+hist.length+' essai'+(hist.length>1?'s':''):'<span style="opacity:.6">pas encore joué</span>')+
+  (hist.length?'<div style="display:flex;gap:10px;align-items:flex-end;margin-top:6px">'+hist.slice(-8).map(x=>'<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:80px"><div style="font:800 13px Trebuchet MS,Verdana,sans-serif">'+x.note+'</div><div style="width:24px;height:'+Math.max(4,Math.round(x.note/20*54))+'px;background:#0FA3B1;border-radius:5px 5px 0 0"></div></div>').join("")+'</div>':'')+'</div>'});
+ h+='<div class="row"><button class="btn big" onclick="home()">🏠 Retour · Back</button></div>';app.innerHTML=h}
 home();
 
 </script></body></html>
